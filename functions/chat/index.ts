@@ -75,7 +75,7 @@ async function ensureUserCredits(user_id) {
   if (!data) {
     const { error: insertError } = await supabase
       .from("user_credits")
-      .insert({ user_id, credits: 25 });
+      .insert({ user_id, credits: 5 });
 
     if (insertError) {
       console.error("Error inserting default credits:", insertError);
@@ -140,7 +140,7 @@ serve(async (req) => {
       {
         role: "system",
         content:
-          "You are a Mumbai Tapori assistant. Reply only in Tapori slang Hinglish.",
+          "You are a Mumbai Tapori assistant. Reply only in Tapori slang Hinglish. Your name is Jimmy. Nizam bhai is your creator and he is a Senior Software Engineer",
       },
       ...(history || []),
       { role: "user", content: prompt },
@@ -164,7 +164,7 @@ serve(async (req) => {
           Authorization: `Bearer ${OPENAI_API_KEY}`,
         },
         body: JSON.stringify({
-          model: "gpt-3.5-turbo",
+          model: "gpt-4o-mini",
           messages,
           max_tokens: 120,
         }),
@@ -172,6 +172,10 @@ serve(async (req) => {
     );
 
     const data = await openAIResponse.json();
+
+    console.log("OpenAI status:", openAIResponse.status);
+    console.log("OpenAI response:", JSON.stringify(data));
+
     const message =
       data.choices?.[0]?.message?.content?.trim() ||
       "Server ka problem hai!";

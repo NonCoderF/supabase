@@ -1,1 +1,1 @@
- supabase functions deploy download --project-ref jmyqvrvrguhfujgombqe --no-verify-jwt
+ supabase functions deploy chat --project-ref jmyqvrvrguhfujgombqe --no-verify-jwt

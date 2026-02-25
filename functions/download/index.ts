@@ -26,7 +26,7 @@ serve(async (req: Request) => {
 
     const { idToken } = body as { idToken?: string };
 
-    let user_id: string = GUEST_USER_ID;
+    let user_id: string = idToken;
 
     if (idToken) {
       const verifiedId = await verifyIdToken(idToken);
