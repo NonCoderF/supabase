@@ -27,7 +27,7 @@ serve(async (req: Request): Promise<Response> => {
 
   try {
     const body: RequestBody = await req.json();
-    const { prompt } = body;
+    const { prompt, context } = body;
 
     if (!prompt) {
       return new Response(
@@ -43,7 +43,7 @@ serve(async (req: Request): Promise<Response> => {
       {
         role: "system",
         content:
-          "You are a senior content writer in an RNR company named Vantage Circle. I need an appreciation message for the award in 50 words or less.",
+          context,
       },
       {
         role: "user",
