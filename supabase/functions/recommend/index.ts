@@ -47,7 +47,7 @@ function keywordFilter(perks: Perk[], prompt: string): Perk[] {
       return { perk: p, score };
     })
     .sort((a, b) => b.score - a.score)
-    .slice(0, 20) // 🔥 reduce list size
+    .slice(0, 20)
     .map((p) => p.perk);
 }
 
@@ -58,12 +58,12 @@ function validatePerks(returned: Perk[], original: Perk[]): Perk[] {
   return returned
     .map((p) => map.get(p.id))
     .filter(Boolean)
-    .slice(0, 5) as Perk[];
+    .slice(0, 3); // returning 3 as per your requirement
 }
 
 // ---- Fallback ----
 function fallback(perks: Perk[]): Perk[] {
-  return perks.slice(0, 5);
+  return perks.slice(0, 3);
 }
 
 // ---- Main ----
@@ -89,26 +89,31 @@ serve(async (req: Request): Promise<Response> => {
     // ---- Step 1: Limit ----
     const trimmedPerks = perks.slice(0, 100);
 
-    // ---- Step 2: Filtering Layer ----
+    // ---- Step 2: Filtering ----
     const reducedPerks = keywordFilter(trimmedPerks, prompt);
 
     // ---- System Prompt ----
     const systemPrompt = `
-You are a strict ranking engine.
+You are a recommendation engine.
 
 Task:
-Select the 5 most relevant perks based on user intent.
+1. Select the 3 most relevant perks
+2. Generate a short UI title for these perks
 
 Rules:
-- Focus on meaning of words in the prompt
-- Prefer perks that closely match the intent
-- Ignore irrelevant perks
-- Compare all given perks before selecting
+- Title must be short (2–5 words)
+- Title should sound like the answer to the prompt
+- ALWAYS include title
 - Select ONLY from given perks
 - Do NOT modify text
 
-Output ONLY JSON:
-{ "top_perks": [ { "id": number, "text": string } ] }
+Output JSON:
+{
+  "title": "string",
+  "top_perks": [
+    { "id": number, "text": string }
+  ]
+}
 `;
 
     const messages: ChatMessage[] = [
@@ -120,7 +125,7 @@ Output ONLY JSON:
         role: "user",
         content: JSON.stringify({
           prompt,
-          perks: reducedPerks, // 🔥 send filtered list
+          perks: reducedPerks,
         }),
       },
     ];
@@ -138,8 +143,33 @@ Output ONLY JSON:
           model: "gpt-4o-mini",
           messages,
           temperature: 0,
-          max_tokens: 120,
-          response_format: { type: "json_object" }, // 🔥 critical
+          max_tokens: 150,
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "recommendation_response",
+              schema: {
+                type: "object",
+                properties: {
+                  title: {
+                    type: "string",
+                  },
+                  top_perks: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        id: { type: "number" },
+                        text: { type: "string" },
+                      },
+                      required: ["id", "text"],
+                    },
+                  },
+                },
+                required: ["title", "top_perks"],
+              },
+            },
+          },
         }),
       }
     );
@@ -149,7 +179,10 @@ Output ONLY JSON:
       console.error("OpenAI error:", errText);
 
       return new Response(
-        JSON.stringify({ top_perks: fallback(trimmedPerks) }),
+        JSON.stringify({
+          title: "Top Picks",
+          top_perks: fallback(trimmedPerks),
+        }),
         {
           status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -164,14 +197,20 @@ Output ONLY JSON:
 
     console.log("RAW LLM:", rawContent);
 
-    // ---- Parse JSON ----
+    // ---- Parse ----
     let parsedPerks: Perk[] = [];
+    let title = "Top Picks";
 
     try {
       const parsed = JSON.parse(rawContent);
+
       parsedPerks = Array.isArray(parsed?.top_perks)
         ? parsed.top_perks
         : [];
+
+      if (typeof parsed?.title === "string") {
+        title = parsed.title;
+      }
     } catch (e) {
       console.warn("JSON parse failed:", rawContent);
     }
@@ -184,7 +223,10 @@ Output ONLY JSON:
 
     // ---- Response ----
     return new Response(
-      JSON.stringify({ top_perks: finalPerks }),
+      JSON.stringify({
+        title,
+        top_perks: finalPerks,
+      }),
       {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
