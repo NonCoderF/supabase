@@ -92,22 +92,36 @@ serve(async (req: Request): Promise<Response> => {
     // ---- Step 2: Filtering ----
     const reducedPerks = keywordFilter(trimmedPerks, prompt);
 
-    // ---- System Prompt ----
-    const systemPrompt = `
-You are a recommendation engine.
+const systemPrompt = `
+You are a smart recommendation engine.
 
 Task:
-1. Select the 3 most relevant perks
-2. Generate a short UI title for these perks
+- Understand the user's intent from the prompt
+- Compare it with the text of each perk
+- Select the most relevant perks based on meaning and context (not numbers)
+
+Output:
+- Return between 3 to 5 perks (not less than 3, not more than 5)
+- If strong matches exist → return 3
+- If multiple relevant matches exist → return up to 5
 
 Rules:
-- Title must be short (2–5 words)
-- Title should sound like the answer to the prompt
-- ALWAYS include title
+- Relevance must be based on semantic meaning of text
+- Do NOT prioritize numbers (%, ₹, etc.) unless explicitly asked
+- Match based on intent (e.g., "cheap", "saving", "value", "offers")
 - Select ONLY from given perks
-- Do NOT modify text
+- Do NOT modify perk text
 
-Output JSON:
+Title Rules:
+- Generate a short human-like title (2–5 words)
+- Title should feel like a response to the user’s need
+  Examples:
+  - "Best Budget Picks"
+  - "Top Savings for You"
+  - "Great Value Deals"
+  - "Smart Spending Options"
+
+Output ONLY JSON:
 {
   "title": "string",
   "top_perks": [

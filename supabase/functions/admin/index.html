@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Tapori Admin Panel — Login</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --green: #4ade80;
+          --green-dim: #22c55e;
+          --bg: #0a0a0a;
+          --surface: #111111;
+          --border: #1f1f1f;
+          --text: #f0f0f0;
+          --muted: #555;
+        }
+
+        body {
+          background: var(--bg);
+          color: var(--text);
+          font-family: 'Syne', sans-serif;
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+
+        /* animated grid bg */
+        body::before {
+          content: '';
+          position: fixed;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(74,222,128,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(74,222,128,0.03) 1px, transparent 1px);
+          background-size: 40px 40px;
+          animation: gridScroll 20s linear infinite;
+          pointer-events: none;
+        }
+
+        @keyframes gridScroll {
+          0% { background-position: 0 0; }
+          100% { background-position: 40px 40px; }
+        }
+
+        /* glow blob */
+        body::after {
+          content: '';
+          position: fixed;
+          width: 500px;
+          height: 500px;
+          background: radial-gradient(circle, rgba(74,222,128,0.07) 0%, transparent 70%);
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          pointer-events: none;
+          animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+          0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+          50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .wrap {
+          position: relative;
+          z-index: 1;
+          width: 100%;
+          max-width: 420px;
+          padding: 1.5rem;
+          animation: fadeUp 0.5s ease both;
+        }
+
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(24px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand {
+          text-align: center;
+          margin-bottom: 2.5rem;
+        }
+
+        .brand-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          padding: 6px 14px 6px 8px;
+          margin-bottom: 1.25rem;
+        }
+
+        .brand-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: var(--green);
+          box-shadow: 0 0 8px var(--green);
+          animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.4; }
+        }
+
+        .brand-badge span {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+          color: var(--green);
+          letter-spacing: 0.08em;
+        }
+
+        .brand h1 {
+          font-size: 32px;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          line-height: 1.1;
+          color: #fff;
+        }
+
+        .brand h1 span {
+          color: var(--green);
+        }
+
+        .brand p {
+          margin-top: 8px;
+          font-size: 13px;
+          color: var(--muted);
+          font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          padding: 2rem;
+        }
+
+        .field {
+          margin-bottom: 1.25rem;
+        }
+
+        .field label {
+          display: block;
+          font-size: 11px;
+          font-family: 'JetBrains Mono', monospace;
+          color: var(--muted);
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          margin-bottom: 8px;
+        }
+
+        .input-wrap {
+          position: relative;
+        }
+
+        .input-wrap input {
+          width: 100%;
+          background: var(--bg);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px 42px 12px 14px;
+          color: #fff;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 14px;
+          outline: none;
+          transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-wrap input::placeholder { color: #333; }
+
+        .input-wrap input:focus {
+          border-color: var(--green);
+          box-shadow: 0 0 0 3px rgba(74,222,128,0.1);
+        }
+
+        .input-icon {
+          position: absolute;
+          right: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: var(--muted);
+          cursor: pointer;
+          background: none;
+          border: none;
+          padding: 0;
+          display: flex;
+          align-items: center;
+        }
+
+        .error {
+          display: none;
+          background: rgba(239,68,68,0.08);
+          border: 1px solid rgba(239,68,68,0.2);
+          border-radius: 8px;
+          padding: 10px 14px;
+          color: #f87171;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 12px;
+          margin-bottom: 1.25rem;
+          text-align: center;
+        }
+
+        .btn {
+          width: 100%;
+          background: var(--green);
+          color: #051a0e;
+          border: none;
+          border-radius: 10px;
+          padding: 13px;
+          font-family: 'Syne', sans-serif;
+          font-size: 15px;
+          font-weight: 700;
+          letter-spacing: 0.02em;
+          cursor: pointer;
+          transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover { background: #86efac; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .footer {
+          text-align: center;
+          margin-top: 1.5rem;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+          color: #2a2a2a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <div class="brand">
+        <div class="brand-badge">
+            <div class="brand-dot"></div>
+            <span>SYSTEM ONLINE</span>
+        </div>
+        <h1>Tapori<br><span>Admin Panel</span></h1>
+        <p>// restricted access only</p>
+    </div>
+
+    <div class="card">
+        <div class="field">
+            <label>Enter Username</label>
+            <div class="input-wrap">
+                <input id="username" type="text" placeholder="username" autocomplete="off" />
+                <span class="input-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Enter Password</label>
+            <div class="input-wrap">
+                <input id="password" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" />
+                <button class="input-icon" onclick="togglePw()" id="eye">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="error" id="err">Invalid username or password</div>
+
+        <button class="btn" id="btn" onclick="login()">Sign In</button>
+    </div>
+
+    <div class="footer">tapori admin v1.0 &nbsp;|&nbsp; 2025</div>
+</div>
+
+<script>
+    function togglePw() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+
+    function login() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      const err = document.getElementById('err');
+      const btn = document.getElementById('btn');
+
+      err.style.display = 'none';
+
+      if (!u || !p) {
+        err.textContent = 'Please fill in both fields';
+        err.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      setTimeout(() => {
+        if (u === 'nizam' && p === '12345') {
+          sessionStorage.setItem('tapori_auth', '1');
+          btn.textContent = 'Access Granted ✓';
+          btn.style.background = '#86efac';
+          setTimeout(() => {
+            window.location.href = 'admin.html';
+          }, 600);
+        } else {
+          err.textContent = 'Invalid username or password';
+          err.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          document.getElementById('password').value = '';
+        }
+      }, 700);
+    }
+</script>
+
+</body>
+</html>
