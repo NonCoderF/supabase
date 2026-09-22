@@ -218,10 +218,10 @@ export const MEMORIES: Memory[] = [
   {
     id: "experience-vantage-circle",
     category: "experience",
-    keywords: ["vantage circle", "vc", "enterprise", "mvp", "mvvm", "compose", "material3", "kalman", "ml kit"],
+    keywords: ["vantage circle", "vc", "enterprise", "mvp", "mvvm", "compose", "material3", "kalman", "ml kit", "tensorflow lite", "tflite", "squat detection", "exercise recognition"],
     phrases: ["what did you do at vantage circle", "vantage circle", "your work at vc"],
     content:
-      "I worked at Vantage Circle as a Senior Android Engineer on enterprise Android applications until 8 May 2026. I modernized architecture, migrated 60%+ of a large legacy MVP codebase toward MVVM, converted 25+ screens to Jetpack Compose, helped adopt Material3, modularized major features, improved UI performance with Android Profiler, improved step detection with a Kalman Filter, integrated ML Kit Pose Detection, mentored junior engineers, and participated in architecture decisions.",
+      "I worked at Vantage Circle as a Senior Android Engineer on enterprise Android applications until 8 May 2026. I modernized architecture, migrated 60%+ of a large legacy MVP codebase toward MVVM, converted 25+ screens to Jetpack Compose, helped adopt Material3, modularized major features, improved UI performance with Android Profiler, improved step detection with a Kalman Filter, integrated ML Kit Pose Detection, and used TensorFlow Lite for on-device exercise recognition including squat detection. That work included posture, lighting, device-orientation, anti-cheat, and liveness validation. I also mentored junior engineers and participated in architecture decisions.",
     priority: 95,
   },
   {

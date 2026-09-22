@@ -2,6 +2,26 @@
 
 Purpose: Single source of truth for public projects, product thinking, architecture, trade-offs, lessons, repositories, demos, and common questions.
 
+## Adaptive Exercise Recognition
+
+Status: Production Android computer-vision experience from my work on Vantage Fit.
+
+Problem: Recognize exercises such as squats from mobile-camera input while remaining reliable under real user behavior.
+
+Architecture: Camera frames produced pose landmarks. The initial squat detector tracked joint movement as a waveform/cycle and counted a repetition near a 90% confidence threshold. As rule-based recognition became difficult to generalize, classification moved to an on-device TensorFlow Lite model for exercises including squats, push-ups, and jumping jacks.
+
+Technology: Android, ML Kit Pose Detection, TensorFlow Lite, camera processing, device orientation APIs, Android sensors, and validation gates.
+
+Challenges: Users could mimic squat movement while lying down, rotate the phone, exercise in poor lighting, or show a prerecorded squat video. These cases caused false positives even when pose landmarks and movement appeared valid.
+
+Engineering decisions: Add standing-posture and skeletal-orientation checks, reject unreliable input under poor lighting, use device orientation as a precondition, and combine camera inference with an independent device-sensor or physical-context signal for liveness. Training and personalization stayed separate from on-device TFLite inference.
+
+Lessons learned: A vision result should not be trusted alone when it can be gamed. Real session feedback exposed assumptions that normal QA missed, and independent validation signals made the system more reliable.
+
+Common questions:
+- Did I use TensorFlow Lite? Yes. I used it for on-device exercise classification, including squat detection.
+- What problems did I face? Posture-based cheating, device orientation, poor-lighting landmark jitter, replay-video attacks, and generalizing rule-based movement detection.
+
 ## ArchGuard
 
 Status: Public project and favorite project.

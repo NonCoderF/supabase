@@ -11,6 +11,8 @@ export const FORBIDDEN_PERSONAL_PATTERNS = [
   /if you'?re interested.*i can help/i,
   /if you are interested.*i can help/i,
   /i don'?t have personal experiences/i,
+  /i haven'?t shared my (specific )?(thoughts|opinion|view)/i,
+  /i have not shared my (specific )?(thoughts|opinion|view)/i,
   /i'?m not sure where i was born/i,
   /i cannot recall/i,
   /i don'?t recall/i,

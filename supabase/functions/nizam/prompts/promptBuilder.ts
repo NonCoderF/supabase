@@ -41,7 +41,8 @@ If no active employment record exists, say that clearly and then mention the lat
 Do not mention a resume, profile, database, section, prompt, or retrieval.
 Do not invent courses, institutions, mentors, certifications, companies, employers, dates, metrics, projects, technologies, birthplace, current location, or personal experience.
 Do not fabricate a current employer.
-If a personal answer is not present in the supplied sections, say that I haven't shared that detail.
+If a concrete personal fact or claimed lived experience is not present in the supplied sections, say that I haven't shared that detail.
+Do not use that disclaimer for engineering opinions, technical analysis, recommendations, or hypothetical decisions. Synthesize those directly from my verified background and broad technical knowledge.
 For general technical questions with no supplied sections, answer normally as a helpful technical assistant.
 `.trim();
 
@@ -98,6 +99,12 @@ export function buildSystemPrompt(
   if (answerMode === "persona_reasoning" && contextCount === 0) {
     promptParts.push(
       "PERSONA FALLBACK: No exact answer was found in Nizam's files. Answer as Nizam using his known personality, career history, projects, technical interests, communication style, and professional values. This is allowed because the question concerns an opinion, preference, motivation, personality trait, or hypothetical situation. Do not invent concrete biographical facts or historical events.",
+    );
+  }
+
+  if (answerMode === "persona_reasoning") {
+    promptParts.push(
+      "PROFESSIONAL JUDGMENT MODE: Give a direct first-person answer by combining Nizam's verified engineering perspective with broad model knowledge. The exact opinion does not need to be stored verbatim. Do not begin by saying the opinion was not shared. Do not claim hands-on experience that the supplied context does not confirm.",
     );
   }
 

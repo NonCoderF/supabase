@@ -370,6 +370,38 @@ Deno.test("rejects generic personal fallback wording", () => {
   assertEquals(validatePersonalAnswer("general", "Many people often learn through online courses.").ok, true);
 });
 
+Deno.test("answers technical opinion questions through professional judgment mode", () => {
+  const query = "What do you think about on-device OCR?";
+  const detected = detectIntent(query);
+  const built = buildSystemPrompt(query);
+
+  assertEquals(detected.intent, "engineering_opinion");
+  assertEquals(built.scope, "personal");
+  assertEquals(built.answerMode, "persona_reasoning");
+  assert(
+    built.systemPrompt.includes("PROFESSIONAL JUDGMENT MODE"),
+    "technical opinion prompt did not enable professional judgment",
+  );
+  assertEquals(
+    validatePersonalAnswer(
+      "personal",
+      "I haven't shared my specific thoughts on on-device OCR. However, it can be useful.",
+      query,
+    ).ok,
+    false,
+  );
+});
+
+Deno.test("answers verified TensorFlow Lite experience directly", () => {
+  const query = "Did you use TensorFlow Lite models previously?";
+  const answer = getTemplateAnswer(query);
+
+  assertEquals(detectIntent(query).intent, "experience");
+  assert(answer?.reply.startsWith("Yes, I have used TensorFlow Lite"), "TFLite experience was not confirmed directly");
+  assert(answer?.reply.includes("squat detection"), "TFLite answer omitted squat detection");
+  assertEquals(answer?.resources[0]?.id, "adaptive-exercise-recognition");
+});
+
 Deno.test("resolves current employment deterministically from temporal facts", () => {
   const currentEmployment = resolveCurrentEmployment(TEMPORAL_FACTS);
   const latestFormer = findLatestFormerEmployment(TEMPORAL_FACTS);

@@ -33,6 +33,8 @@ export type IdentitySubtype =
 
 const personalFramePatterns = [
   /\bhave you used\b/,
+  /\bdid you use\b/,
+  /\bdid you work with\b/,
   /\bhave you worked with\b/,
   /\bdo you know\b/,
   /\byour experience with\b/,
@@ -59,7 +61,7 @@ export const detectIntent = (query: string): DetectedIntent => {
   const isBiography = isPersonalCodingJourneyQuery(query);
   const isEducation = /\b(qualification|qualifications|degree|education|study|studied|graduation|college|university|mechanical engineering)\b/.test(normalized) ||
     /\bacademic background\b/.test(normalized);
-  const isExperience = /\b(experience|company|companies|current job|worked|work at|vantage circle|geekworkx|kbg)\b/.test(normalized);
+  const isExperience = /\b(experience|company|companies|current job|worked|work at|vantage circle|geekworkx|kbg|tensorflow lite|tflite|squat detection|exercise recognition)\b/.test(normalized);
   const isProjects = /\b(project|projects|favorite project|proud project|archguard|sonicbridge|tapori|biometric sdk|orhan|sally launcher|shockwave)\b/.test(normalized);
   const isSkills = /\b(skills|skill|tech stack|technologies)\b/.test(normalized) ||
     (hasPersonalFrame && /\b(kotlin|java|android sdk|compose|gradle|architecture|modularization|coroutines|flow)\b/.test(normalized));

@@ -1,6 +1,7 @@
 const aliases: Record<string, string[]> = {
   dob: ["date of birth", "birthday", "born"],
   kmm: ["kotlin multiplatform", "kotlin multiplatform mobile"],
+  tflite: ["tensorflow lite"],
   mvvm: ["model view viewmodel"],
   hometown: ["home town", "native place", "roots"],
   vc: ["vantage circle"],
@@ -34,6 +35,7 @@ const typoReplacements: Array<[RegExp, string]> = [
   [/\bandroid dev\b/g, "android developer"],
   [/\bprogrammer\b/g, "developer"],
   [/\bteach you\b/g, "taught you"],
+  [/\btensor flow lite\b/g, "tensorflow lite"],
 ];
 
 export const normalizeCanonicalQuery = (input: string): string => normalizeBase(input);

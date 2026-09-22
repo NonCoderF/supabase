@@ -86,7 +86,7 @@ export const buildResumeIndex = (): ResumeSection[] => {
       id: "resume-skills",
       intent: "skills",
       title: "Skills",
-      keywords: ["skills", "tech stack", "technologies", "kotlin", "java", "android", "compose", "gradle", "architecture"],
+      keywords: ["skills", "tech stack", "technologies", "kotlin", "java", "android", "compose", "gradle", "architecture", "tensorflow lite", "tflite", "exercise recognition", "squat detection"],
       phrases: ["what are your skills", "your tech stack", "technologies you use"],
       content: `Skills: ${resume.skills.join(", ")}.`,
       resources: [{ type: "skills", id: "android" }, { type: "skills", id: "architecture" }],
