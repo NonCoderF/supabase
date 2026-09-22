@@ -35,23 +35,6 @@ export const getTemplateAnswer = (query: string): TemplateAnswer | null => {
   const normalized = normalizeQuery(query);
   const resume = parseResume();
 
-  if (
-    /\b(have you used|did you use|have you worked with|did you work with|your experience with)\b.*\b(tensorflow lite|tflite)\b/.test(normalized) ||
-    /\b(tensorflow lite|tflite)\b.*\b(previously|before|experience)\b/.test(normalized)
-  ) {
-    return {
-      reply:
-        "Yes, I have used TensorFlow Lite for on-device exercise recognition, including squat detection. The system started with pose landmarks and rule-based movement-cycle detection, then evolved toward TFLite classification as the real-world cases became harder to generalize. I dealt with problems such as incorrect posture, users trying to game the detector, phone orientation, poor-lighting landmark jitter, and replayed exercise videos. I can walk you through the architecture, the problems, and how I addressed each one.",
-      resources: [
-        {
-          type: "project",
-          id: "adaptive-exercise-recognition",
-          title: "Adaptive Exercise Recognition",
-        },
-      ],
-    };
-  }
-
   if (/\bwhat kind of engineer are you\b/.test(normalized)) {
     return {
       reply:

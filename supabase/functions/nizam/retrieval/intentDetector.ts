@@ -71,7 +71,7 @@ export const detectIntent = (query: string): DetectedIntent => {
   const isGoals = /\b(goals|goal|future|dream|direction)\b/.test(normalized);
   const isPreference = /\b(prefer|preference|would you choose|startup|large company|favorite|favourite)\b/.test(normalized);
   const isPersonality = /\b(how do you handle pressure|handle pressure|kind of leader|leader are you|leadership|teammate|work habits|personality|describe yourself|what do you value)\b/.test(normalized);
-  const isEngineeringOpinion = /\b(what kind of engineer|kind of engineer|engineering opinion|how do you think|approach|trade[- ]?off|why do you like kotlin|why kotlin|why android)\b/.test(normalized);
+  const isEngineeringOpinion = /\b(what kind of engineer|kind of engineer|engineering opinion|what do you think|how do you think|approach|trade[- ]?off|why do you like kotlin|why kotlin|why android)\b/.test(normalized);
   const isHypothetical = /\bwhat would you do\b|\bif .* failed\b|\bif .* fails\b|\bwould you\b/.test(normalized);
 
   return {

@@ -6,7 +6,7 @@ import { normalizeCanonicalQuery, normalizeQuery } from "./retrieval/queryNormal
 import { buildSystemPrompt } from "./prompts/promptBuilder.ts";
 import { sanitizeHistory } from "./history.ts";
 import { DOB } from "./knowledge/memories.ts";
-import { resolveResources } from "./resources/resourceResolver.ts";
+import { resolveRelevantResources, resolveResources, selectEvidenceBackedResources } from "./resources/resourceResolver.ts";
 import { detectIntent } from "./retrieval/intentDetector.ts";
 import { retrieveResumeSections } from "./resume/resumeRetriever.ts";
 import { detectQueryScope } from "./retrieval/queryScope.ts";
@@ -14,8 +14,13 @@ import { chooseAnswerMode } from "./answers/answerMode.ts";
 import { validatePersonalAnswer } from "./answers/responseValidator.ts";
 import { getTemplateAnswer } from "./answers/templateAnswers.ts";
 import { getTemporalAnswer } from "./answers/temporalAnswers.ts";
-import { retrieveKnowledgeChunks } from "./knowledge/fileIndex.ts";
+import { getKnowledgeDiagnostics, retrieveKnowledgeChunks } from "./knowledge/fileIndex.ts";
+import { NIZAM_KNOWLEDGE } from "./knowledge/index.ts";
 import { parseQueryExpansion } from "./retrieval/queryExpansion.ts";
+import { parseQueryUnderstanding, type QueryUnderstanding } from "./retrieval/queryUnderstanding.ts";
+import { cosineSimilarity, retrieveSemanticKnowledge } from "./retrieval/semanticRetriever.ts";
+import { parseEvidenceSelection } from "./retrieval/evidenceSelector.ts";
+import { parseClaimVerification } from "./answers/personalClaimVerifier.ts";
 import {
   detectTemporalIntent,
   findLatestFormerEmployment,
@@ -37,11 +42,48 @@ const assertEquals = <T>(actual: T, expected: T, message?: string): void => {
   }
 };
 
+const testUnderstanding = (
+  overrides: Partial<QueryUnderstanding> & Pick<QueryUnderstanding, "mode" | "intent">,
+): QueryUnderstanding => ({
+  mode: overrides.mode,
+  intent: overrides.intent,
+  topics: overrides.topics ?? [],
+  retrievalQueries: overrides.retrievalQueries ?? [],
+  needsPersonalMemory: overrides.needsPersonalMemory ?? overrides.mode !== "general",
+  needsGeneralKnowledge: overrides.needsGeneralKnowledge ?? overrides.mode !== "personal",
+  personalClaimsMustBeVerified: overrides.personalClaimsMustBeVerified ?? overrides.mode !== "general",
+  shouldSurfaceResources: overrides.shouldSurfaceResources ?? false,
+  confidence: overrides.confidence ?? 0.95,
+});
+
 const idsFor = (query: string): string[] =>
   memoryRetriever.retrieve(query).map((memory) => memory.id);
 
 const resumeIdsFor = (query: string): string[] =>
   retrieveResumeSections(query).map((section) => section.id);
+
+Deno.test("deployment artifact contains verified knowledge across core domains", () => {
+  assert(NIZAM_KNOWLEDGE.length >= 25, "production knowledge collection is unexpectedly small");
+  assert(NIZAM_KNOWLEDGE.every((record) => record.verified), "collection contains unverified records");
+  assertEquals(new Set(NIZAM_KNOWLEDGE.map((record) => record.id)).size, NIZAM_KNOWLEDGE.length);
+
+  const byId = new Map(NIZAM_KNOWLEDGE.map((record) => [record.id, record]));
+  const exercise = byId.get("projects-2")?.content.toLowerCase() ?? "";
+  for (const concept of ["pose", "smooth", "tensorflow lite", "posture", "orientation", "false positives", "liveness"]) {
+    assert(exercise.includes(concept), `exercise-recognition record is missing ${concept}`);
+  }
+
+  assert(byId.get("projects-3")?.content.includes("ArchGuard"), "Android architecture memory is missing");
+  assert(byId.get("projects-4")?.content.includes("TCP networking"), "networking memory is missing");
+  assert(byId.get("experience-4")?.content.includes("Jetpack Compose"), "Compose experience is missing");
+  assert(byId.get("experience-4")?.content.includes("MVP to MVVM"), "architecture migration experience is missing");
+  assert(byId.get("skills-1")?.content.includes("API integration"), "integration skills memory is missing");
+
+  const diagnostics = getKnowledgeDiagnostics();
+  assertEquals(diagnostics.source, "TYPESCRIPT_STATIC_IMPORT");
+  assertEquals(diagnostics.recordCount, NIZAM_KNOWLEDGE.length);
+  assert(Object.values(diagnostics.coreRecords).every((status) => status === "FOUND"), "runtime core record diagnostics failed");
+});
 
 Deno.test("normalizes spelling, aliases, punctuation, and grammar variations", () => {
   assertEquals(normalizeCanonicalQuery("When did you born?"), "when were you born");
@@ -392,14 +434,273 @@ Deno.test("answers technical opinion questions through professional judgment mod
   );
 });
 
-Deno.test("answers verified TensorFlow Lite experience directly", () => {
-  const query = "Did you use TensorFlow Lite models previously?";
-  const answer = getTemplateAnswer(query);
+Deno.test("parses semantic query understanding for personal, general, and blended modes", () => {
+  const personal = parseQueryUnderstanding('{"mode":"personal","intent":"technical_experience","topics":["TensorFlow Lite","exercise recognition"],"retrieval_queries":["on-device exercise ML"],"needs_personal_memory":true,"needs_general_knowledge":false,"personal_claims_must_be_verified":true,"should_surface_resources":false,"confidence":0.94}');
+  const blended = parseQueryUnderstanding('{"mode":"blended","intent":"opinion","topics":["on-device OCR"],"retrieval_queries":["Android camera ML experience"],"needs_personal_memory":true,"needs_general_knowledge":true,"personal_claims_must_be_verified":true,"should_surface_resources":false,"confidence":0.91}');
+  const general = parseQueryUnderstanding('{"mode":"general","intent":"general_question","topics":["quantum computing"],"retrieval_queries":[],"needs_personal_memory":false,"needs_general_knowledge":true,"personal_claims_must_be_verified":false,"should_surface_resources":false,"confidence":0.98}');
 
-  assertEquals(detectIntent(query).intent, "experience");
-  assert(answer?.reply.startsWith("Yes, I have used TensorFlow Lite"), "TFLite experience was not confirmed directly");
-  assert(answer?.reply.includes("squat detection"), "TFLite answer omitted squat detection");
-  assertEquals(answer?.resources[0]?.id, "adaptive-exercise-recognition");
+  assertEquals(personal?.intent, "technical_experience");
+  assertEquals(personal?.personalClaimsMustBeVerified, true);
+  assertEquals(blended?.mode, "blended");
+  assertEquals(general?.mode, "general");
+});
+
+Deno.test("semantic mode invariants prevent blended requests from skipping personal retrieval", () => {
+  const parsed = parseQueryUnderstanding(JSON.stringify({
+    mode: "blended",
+    intent: "solution_design",
+    topics: ["on-device ML"],
+    retrieval_queries: ["related mobile computer vision experience"],
+    needs_personal_memory: false,
+    needs_general_knowledge: true,
+    personal_claims_must_be_verified: false,
+    should_surface_resources: false,
+    confidence: 0.8,
+  }));
+  assert(parsed, "blended router output did not parse");
+  assertEquals(parsed!.needsPersonalMemory, true);
+  assertEquals(parsed!.needsGeneralKnowledge, true);
+  assertEquals(parsed!.personalClaimsMustBeVerified, true);
+});
+
+Deno.test("semantic retrieval maps varied mobile ML phrasing to the same verified experience", async () => {
+  const cases = [
+    ["Did you use TensorFlow Lite before?", ["TensorFlow Lite", "exercise recognition"]],
+    ["Have you deployed ML on Android?", ["Android", "on-device ML", "TensorFlow Lite"]],
+    ["What ML projects have you worked on?", ["mobile machine learning", "exercise classification", "pose detection"]],
+    ["Any on-device ML experience?", ["on-device inference", "TensorFlow Lite", "Android"]],
+  ] as const;
+
+  for (const [query, topics] of cases) {
+    const understanding = testUnderstanding({
+      mode: "personal",
+      intent: "technical_experience",
+      topics: [...topics],
+      retrievalQueries: ["TensorFlow Lite exercise recognition on Android"],
+      needsPersonalMemory: true,
+      needsGeneralKnowledge: false,
+      personalClaimsMustBeVerified: true,
+    });
+    const result = await retrieveSemanticKnowledge(undefined, query, understanding);
+    assert(
+      result.chunks.some((chunk) => /tensorflow lite|exercise recognition|squat detection/i.test(chunk.content)),
+      `${query} did not retrieve verified mobile ML evidence`,
+    );
+  }
+});
+
+Deno.test("evaluation modes keep general, blended, and unverified experience distinct", async () => {
+  const cases: Array<[string, QueryUnderstanding, number]> = [
+    ["What is object detection?", testUnderstanding({ mode: "general", intent: "general_question", needsPersonalMemory: false, needsGeneralKnowledge: true }), 0],
+    ["What do you think about detecting boxes using a camera?", testUnderstanding({ mode: "blended", intent: "opinion", topics: ["object detection", "camera", "on-device ML"], retrievalQueries: ["camera pose detection TensorFlow Lite experience"], needsPersonalMemory: true, needsGeneralKnowledge: true }), 1],
+    ["How would you build real-time box detection on Android?", testUnderstanding({ mode: "blended", intent: "advice", topics: ["real-time object detection", "Android", "TensorFlow Lite"], retrievalQueries: ["on-device camera inference Android"], needsPersonalMemory: true, needsGeneralKnowledge: true }), 1],
+    ["Have you personally built box detection?", testUnderstanding({ mode: "personal", intent: "technical_experience", topics: ["box detection", "object detection"], retrievalQueries: ["personally built box object detection"], needsPersonalMemory: true, needsGeneralKnowledge: false, personalClaimsMustBeVerified: true }), 0],
+    ["Do you think YOLO or a custom classifier would be better for detecting boxes?", testUnderstanding({ mode: "blended", intent: "opinion", topics: ["YOLO", "custom classifier", "box detection"], retrievalQueries: ["computer vision mobile inference experience"], needsPersonalMemory: true, needsGeneralKnowledge: true }), 1],
+    ["What would you build if you had to detect punches with a phone camera?", testUnderstanding({ mode: "blended", intent: "advice", topics: ["punch detection", "pose detection", "temporal classification"], retrievalQueries: ["pose exercise recognition movement sequences"], needsPersonalMemory: true, needsGeneralKnowledge: true }), 1],
+    ["Have you worked with BLE?", testUnderstanding({ mode: "personal", intent: "technical_experience", topics: ["Bluetooth Low Energy"], retrievalQueries: ["BLE project experience"], needsPersonalMemory: true, needsGeneralKnowledge: false, personalClaimsMustBeVerified: true }), 0],
+  ];
+
+  for (const [query, understanding, expectedMinimumEvidence] of cases) {
+    const result = await retrieveSemanticKnowledge(undefined, query, understanding);
+    if (expectedMinimumEvidence === 0 && understanding.mode === "general") {
+      assertEquals(result.chunks.length, 0, `${query} should not retrieve personal memory`);
+    } else if (expectedMinimumEvidence > 0) {
+      assert(result.chunks.length >= expectedMinimumEvidence, `${query} missed useful personal grounding`);
+    }
+    const built = buildSystemPrompt(query, { understanding, knowledgeChunks: result.chunks });
+    assertEquals(built.scope, understanding.mode === "general" ? "general" : "personal");
+  }
+});
+
+Deno.test("personal claim verification parsing and optional resources stay internal by default", () => {
+  assertEquals(parseClaimVerification('{"supported":false,"unsupported_claims":["I built box detection"]}')?.supported, false);
+  assertEquals(resolveRelevantResources("Explain object detection", ["object detection"], []).length, 0);
+  const cards = resolveRelevantResources(
+    "Show me your exercise recognition project",
+    ["TensorFlow Lite", "exercise recognition"],
+    [{ id: "resume-experience" }],
+  );
+  assertEquals(cards[0]?.id, "adaptive-exercise-recognition");
+  assertEquals(cosineSimilarity([1, 0], [1, 0]), 1);
+});
+
+Deno.test("evidence-backed resource selection is downstream, scored, and optional", async () => {
+  const exercise = (await retrieveKnowledgeChunks(
+    "mobile movement recognition",
+    ["pose estimation", "on-device exercise classification"],
+    10,
+  )).find((chunk) => chunk.id === "projects-2");
+  if (!exercise) throw new Error("exercise evidence was not available to resource selection");
+
+  const relevant = selectEvidenceBackedResources(
+    ["pose detection", "on-device ML", "TensorFlow Lite"],
+    [exercise],
+  );
+  assertEquals(relevant.resources[0]?.id, "adaptive-exercise-recognition");
+  assert((relevant.diagnostics[0]?.score ?? 0) >= 0.79, "related resource score was below threshold");
+
+  const unrelated = selectEvidenceBackedResources(["object detection definition"], []);
+  assertEquals(unrelated.resources.length, 0);
+});
+
+Deno.test("evidence reranking keeps only material experience and exposes an analogy plan to generation", async () => {
+  const understanding = testUnderstanding({
+    mode: "blended",
+    intent: "advice",
+    topics: ["human movement recognition", "camera", "temporal pose analysis"],
+    retrievalQueries: ["camera exercise recognition noisy joints validation false positives"],
+    needsPersonalMemory: true,
+    needsGeneralKnowledge: true,
+  });
+  const candidates = (await retrieveSemanticKnowledge(undefined, "How would you analyze a new movement with a phone camera?", understanding)).chunks;
+  const relevant = candidates.find((chunk) => /exercise recognition|pose landmarks|joint|squat/i.test(chunk.content));
+  if (!relevant) throw new Error("movement question did not produce a relevant candidate");
+
+  const selection = parseEvidenceSelection(JSON.stringify({
+    selected_ids: [relevant.id],
+    connections: [{
+      evidence_id: relevant.id,
+      relevance: "analogical",
+      informs_reasoning: "Past camera movement work makes temporal joint stability and real-world validation useful starting points.",
+      transferable_lessons: ["Smooth noisy landmarks before classifying movement."],
+    }],
+  }), candidates);
+  assertEquals(selection?.chunks.length, 1);
+  assertEquals(selection?.connections[0]?.relevance, "analogical");
+  assertEquals(selection?.connections[0]?.transferableLessons.length, 1);
+
+  const built = buildSystemPrompt("How would you analyze a new movement with a phone camera?", {
+    understanding,
+    knowledgeChunks: selection?.chunks ?? [],
+    evidenceConnections: selection?.connections ?? [],
+  });
+  assert(built.systemPrompt.includes("EXPERIENCE-INFORMED BLENDED ANSWER"), "blended synthesis instruction missing");
+  assert(built.systemPrompt.includes("WHY THE SELECTED EXPERIENCE MATTERS"), "analogy plan missing from generation prompt");
+  assert(built.systemPrompt.includes("VERIFIED RELEVANT NIZAM EXPERIENCE"), "verified evidence missing from generation prompt");
+  assert(!built.systemPrompt.includes("Room database migration"), "irrelevant evidence leaked into prompt");
+});
+
+Deno.test("unseen cross-domain questions retrieve useful evidence without encoding question-specific rules", async () => {
+  const cases: Array<[string, string[], string, RegExp]> = [
+    ["How would you recognize an unfamiliar body movement with a phone camera?", ["movement recognition", "pose trajectories", "camera"], "exercise recognition pose validation", /exercise recognition|pose landmarks|squat/i],
+    ["Would you trust raw landmark coordinates directly?", ["noisy landmarks", "coordinate smoothing", "sensor reliability"], "noisy pose joint coordinates smoothing", /smooth noisy pose|landmark jitter|kalman/i],
+    ["How would you build an offline visual coaching feature?", ["offline computer vision", "on-device inference", "feedback"], "on-device exercise classification validation", /tensorflow lite|on-device inference|exercise recognition/i],
+    ["What if a vision feature passed lab testing but failed in real homes?", ["production reliability", "lighting", "false positives"], "real user camera failures lighting false positives", /poor lighting|false positives|real session/i],
+    ["How would you keep a large Android codebase from coupling every feature together?", ["Android modularization", "architecture boundaries", "feature isolation"], "modular Android architecture feature boundaries", /modular|architecture|feature-first/i],
+    ["What would you inspect when local networking behaves differently across network types?", ["Android networking", "timeouts", "transport reliability"], "Android TCP local network reliability latency", /tcp|network reliability|latency/i],
+    ["What would you consider before modernizing a legacy Android UI?", ["legacy Android modernization", "Compose migration", "architecture"], "MVP MVVM Compose migration tradeoffs", /compose|mvp|mvvm|moderniz/i],
+  ];
+
+  for (const [question, topics, retrievalQuery, expectedEvidence] of cases) {
+    const understanding = testUnderstanding({
+      mode: "blended",
+      intent: "advice",
+      topics,
+      retrievalQueries: [retrievalQuery],
+      needsPersonalMemory: true,
+      needsGeneralKnowledge: true,
+    });
+    const result = await retrieveSemanticKnowledge(undefined, question, understanding);
+    assert(
+      result.chunks.some((chunk) => expectedEvidence.test(chunk.content)),
+      `${question} did not retrieve materially relevant experience`,
+    );
+  }
+});
+
+Deno.test("general and unsupported-experience prompts preserve the identity boundary", () => {
+  const general = testUnderstanding({
+    mode: "general",
+    intent: "general_question",
+    needsPersonalMemory: false,
+    needsGeneralKnowledge: true,
+    personalClaimsMustBeVerified: false,
+  });
+  const generalPrompt = buildSystemPrompt("Why is the sky blue?", { understanding: general, knowledgeChunks: [] });
+  assertEquals(generalPrompt.knowledgeChunks.length, 0);
+  assert(generalPrompt.systemPrompt.includes("GENERAL ANSWER"), "general answer mode missing");
+
+  const unsupported = testUnderstanding({
+    mode: "personal",
+    intent: "technical_experience",
+    topics: ["an absent technology"],
+    needsPersonalMemory: true,
+    needsGeneralKnowledge: true,
+    personalClaimsMustBeVerified: true,
+  });
+  const unsupportedPrompt = buildSystemPrompt("Have you used an absent technology?", { understanding: unsupported, knowledgeChunks: [] });
+  assert(unsupportedPrompt.systemPrompt.includes("NO VERIFIED EVIDENCE"), "missing experience was not bounded");
+});
+
+Deno.test("original blended failure carries verified experience through retrieval, reranking, and context assembly", async () => {
+  const question = "If you had to build an app that detects whether someone is throwing a proper punch using only the phone camera, how would you do it?";
+  const understanding = testUnderstanding({
+    mode: "blended",
+    intent: "solution_design",
+    topics: ["human movement recognition", "pose estimation", "joint trajectories", "temporal motion", "on-device inference"],
+    retrievalQueries: ["camera-based movement recognition noisy pose joints validation", "Android on-device exercise classification real-world false positives"],
+    needsPersonalMemory: true,
+    needsGeneralKnowledge: true,
+    personalClaimsMustBeVerified: true,
+  });
+  const retrieval = await retrieveSemanticKnowledge(undefined, question, understanding);
+  assert(retrieval.semanticQuery.includes("human movement recognition"), "semantic concepts were not included in retrieval query");
+  assert(retrieval.diagnostics.length > 0, "retrieval diagnostics were empty");
+  const relevant = retrieval.chunks.filter((chunk) => /exercise recognition|pose landmarks|joint|squat|false positives/i.test(chunk.content)).slice(0, 2);
+  assert(relevant.length > 0, "verified movement-recognition experience was not retrieved");
+
+  const connections = relevant.map((chunk) => ({
+    evidenceId: chunk.id,
+    relevance: "analogical" as const,
+    informsReasoning: "Real camera movement work informs input stabilization, validation, and production failure analysis for a new movement problem.",
+    transferableLessons: ["Stabilize noisy input before classifying movement.", "Validate camera conditions before trusting a result."],
+  }));
+  const built = buildSystemPrompt(question, { understanding, knowledgeChunks: relevant, evidenceConnections: connections });
+  const questionPosition = built.systemPrompt.indexOf("CURRENT QUESTION");
+  const bridgePosition = built.systemPrompt.indexOf("WHY THE SELECTED EXPERIENCE MATTERS");
+  const evidencePosition = built.systemPrompt.indexOf("VERIFIED RELEVANT NIZAM EXPERIENCE");
+  assert(questionPosition >= 0 && bridgePosition > questionPosition && evidencePosition > bridgePosition, "generation context is ordered incorrectly");
+  assert(built.systemPrompt.includes("INTERNAL SYNTHESIS"), "transferable-lesson synthesis instruction missing");
+  assert(built.systemPrompt.includes("model training from conversion, deployment, and inference runtimes"), "technology-role accuracy instruction missing");
+  assertEquals(resolveRelevantResources(question, understanding.topics, relevant).length, 0, "retrieval incorrectly forced a project card");
+});
+
+Deno.test("requested unseen evaluation set retrieves domain-appropriate evidence", async () => {
+  const cases: Array<[string, string[], string, RegExp]> = [
+    ["How would you detect whether someone is falling using only an Android phone camera?", ["human fall detection", "pose trajectories", "camera movement"], "camera exercise recognition pose validation false positives", /exercise recognition|pose landmarks|false positives/i],
+    ["Could you build something that recognizes dance movements?", ["dance movement recognition", "temporal pose sequence", "on-device classification"], "exercise movement classification pose landmarks", /exercise recognition|pose landmarks|tensorflow lite/i],
+    ["If pose landmarks keep jumping around even when the person isn't moving, what would you do?", ["landmark jitter", "coordinate smoothing", "input confidence"], "noisy pose joint coordinates smoothing lighting", /smooth noisy pose|landmark jitter|kalman/i],
+    ["Suppose an exercise detector works perfectly for me but gives false positives for users. What would you investigate?", ["false positives", "real users", "input validation"], "exercise recognition production false positives session feedback", /false positives|real session|users/i],
+    ["How would you detect whether somebody picked up the wrong package in a warehouse?", ["human-object interaction", "camera event recognition", "temporal validation"], "camera movement recognition validation real-world false positives", /exercise recognition|pose landmarks|false positives/i],
+    ["How would you recognize a tennis serve?", ["sports movement recognition", "joint trajectories", "temporal classification"], "exercise movement recognition pose sequence", /exercise recognition|pose landmarks|squat/i],
+    ["How would you approach breaking a large Android application into modules?", ["Android modularization", "feature boundaries", "dependency direction"], "modularized Android features architecture", /modular|feature-first|architecture/i],
+    ["An Android app works perfectly over Wi-Fi but requests sometimes timeout over mobile data. Where would you look?", ["Android networking", "network timeout", "transport reliability"], "TCP local network reliability latency Android", /tcp|network reliability|latency/i],
+    ["If you inherited an old MVP Android project, would you rewrite everything?", ["legacy MVP", "incremental modernization", "MVVM migration"], "large MVP codebase migration MVVM Compose", /mvp|mvvm|moderniz/i],
+  ];
+
+  for (const [question, topics, retrievalQuery, expected] of cases) {
+    const understanding = testUnderstanding({
+      mode: "blended",
+      intent: "solution_design",
+      topics,
+      retrievalQueries: [retrievalQuery],
+      needsPersonalMemory: true,
+      needsGeneralKnowledge: true,
+    });
+    const result = await retrieveSemanticKnowledge(undefined, question, understanding);
+    assert(result.chunks.some((chunk) => expected.test(chunk.content)), `${question} missed domain-appropriate experience`);
+  }
+});
+
+Deno.test("technology roles remain accurate in blended generation context", async () => {
+  const chunks = await retrieveKnowledgeChunks("TensorFlow Lite exercise recognition training inference");
+  const exercise = chunks.find((chunk) => /training.*separate.*tensorflow lite|tensorflow lite.*on-device inference/i.test(chunk.content));
+  assert(exercise, "verified context does not distinguish training from TFLite inference");
+  const persona = buildSystemPrompt("How would you deploy a new mobile model?", {
+    understanding: testUnderstanding({ mode: "blended", intent: "solution_design", needsPersonalMemory: true, needsGeneralKnowledge: true }),
+    knowledgeChunks: exercise ? [exercise] : [],
+  });
+  assert(persona.systemPrompt.includes("Distinguish model training from conversion"), "runtime accuracy guard is missing");
 });
 
 Deno.test("resolves current employment deterministically from temporal facts", () => {
@@ -503,16 +804,16 @@ Deno.test("temporal source boosting retrieves current status for present-state q
   assertEquals(state.currentEmployment, null);
   assertEquals(state.latestFormerEmployment?.endDate, "2026-05-08");
   assert(
-    currentEmployerChunks.some((chunk) => chunk.source === "current-status.md" || /status: former|last working day/i.test(chunk.content)),
+    currentEmployerChunks.some((chunk) => chunk.source === "typescript:current-status" || /status: former|last working day/i.test(chunk.content)),
     "current employment retrieval missed temporal records",
   );
   assert(
-    currentActivityChunks.some((chunk) => chunk.source === "current-status.md"),
-    "current activity retrieval missed current-status.md",
+    currentActivityChunks.some((chunk) => chunk.source === "typescript:current-status"),
+    `current activity retrieval missed static current-status knowledge: ${currentActivityChunks.map((chunk) => chunk.source).join(",")}`,
   );
 });
 
-Deno.test("markdown-first orchestration supports broad personal and persona fallback cases", async () => {
+Deno.test("static knowledge orchestration supports broad personal and persona fallback cases", async () => {
   const cases = [
     ["Who are you?", "general", "grounded_synthesis", "resume-identity"],
     ["Tell me about yourself.", "general", "grounded_synthesis", "resume-identity"],

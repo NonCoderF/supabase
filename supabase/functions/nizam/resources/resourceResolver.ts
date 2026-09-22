@@ -28,6 +28,19 @@ type ResourceSource = {
   resources?: ResumeResourceRef[];
 };
 
+export type ResourceRelevanceDiagnostic = {
+  id: string;
+  score: number;
+  matchedEvidenceIds: string[];
+  matchedTopics: string[];
+  selected: boolean;
+};
+
+export type SemanticResourceSelection = {
+  resources: ResourceCard[];
+  diagnostics: ResourceRelevanceDiagnostic[];
+};
+
 const RESOURCES: ResourceDefinition[] = [
   {
     type: "identity",
@@ -66,6 +79,14 @@ const RESOURCES: ResourceDefinition[] = [
       "developer journey",
       "android developer",
     ],
+  },
+  {
+    type: "project",
+    id: "adaptive-exercise-recognition",
+    title: "Adaptive Exercise Recognition",
+    subtitle: "On-device pose, TensorFlow Lite, validation, and anti-cheat engineering",
+    memoryIds: ["projects-2"],
+    keywords: ["adaptive exercise recognition", "exercise recognition", "squat detection", "tensorflow lite", "tflite", "pose detection", "on-device ml"],
   },
   {
     type: "project",
@@ -220,6 +241,59 @@ const RESOURCES: ResourceDefinition[] = [
     keywords: ["build tooling", "gradle", "developer tools", "automation"],
   },
 ];
+
+export const resolveRelevantResources = (
+  query: string,
+  topics: string[],
+  memories: ResourceSource[],
+): ResourceCard[] => {
+  const semanticText = normalizeQuery([query, ...topics].join(" "));
+  const memoryIds = new Set(memories.map((memory) => memory.id));
+  const exactMatches = RESOURCES.filter((resource) =>
+    resource.keywords.some((keyword) => semanticText.includes(normalizeQuery(keyword)))
+  );
+  const supportedMatches = exactMatches.filter((resource) =>
+    !resource.memoryIds?.length || resource.memoryIds.some((id) => memoryIds.has(id))
+  );
+  return uniqueResources(supportedMatches.length ? supportedMatches : exactMatches)
+    .slice(0, 2)
+    .map(stripInternalFields);
+};
+
+export const selectEvidenceBackedResources = (
+  topics: string[],
+  evidence: ResourceSource[],
+): SemanticResourceSelection => {
+  const evidenceIds = new Set(evidence.map((item) => item.id));
+  const normalizedTopics = topics.map(normalizeQuery);
+  const diagnostics = RESOURCES.flatMap((resource): ResourceRelevanceDiagnostic[] => {
+    const matchedEvidenceIds = (resource.memoryIds ?? []).filter((id) => evidenceIds.has(id));
+    if (matchedEvidenceIds.length === 0) return [];
+    const matchedTopics = resource.keywords.filter((topic) => {
+      const normalized = normalizeQuery(topic);
+      return normalizedTopics.some((queryTopic) =>
+        queryTopic === normalized || queryTopic.includes(normalized) || normalized.includes(queryTopic)
+      );
+    });
+    const score = Math.min(1, 0.72 + matchedTopics.length * 0.07);
+    return [{
+      id: resource.id,
+      score: Math.round(score * 100) / 100,
+      matchedEvidenceIds,
+      matchedTopics,
+      selected: false,
+    }];
+  }).sort((left, right) => right.score - left.score);
+
+  const winner = diagnostics.find((candidate) => candidate.score >= 0.79);
+  if (!winner) return { resources: [], diagnostics };
+  winner.selected = true;
+  const resource = RESOURCES.find((candidate) => candidate.id === winner.id);
+  return {
+    resources: resource ? [stripInternalFields(resource)] : [],
+    diagnostics,
+  };
+};
 
 export const resolveResources = (
   query: string,
