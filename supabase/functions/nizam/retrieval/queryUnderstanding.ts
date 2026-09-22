@@ -67,10 +67,15 @@ export const parseQueryUnderstanding = (raw: string): QueryUnderstanding | null 
     if (!VALID_MODES.has(parsed.mode as UnderstandingMode) ||
       !VALID_INTENTS.has(parsed.intent as SemanticIntent)) return null;
 
-    const mode = parsed.mode as UnderstandingMode;
+    const parsedMode = parsed.mode as UnderstandingMode;
+    const intent = parsed.intent as SemanticIntent;
+    const mode: UnderstandingMode = parsedMode === "general" &&
+        (intent === "solution_design" || intent === "advice" || intent === "opinion")
+      ? "blended"
+      : parsedMode;
     return {
       mode,
-      intent: parsed.intent as SemanticIntent,
+      intent,
       topics: cleanStrings(parsed.topics, 6),
       retrievalQueries: cleanStrings(parsed.retrieval_queries, 5),
       needsPersonalMemory: mode === "personal" || mode === "blended",

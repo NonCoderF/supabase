@@ -463,6 +463,24 @@ Deno.test("semantic mode invariants prevent blended requests from skipping perso
   assertEquals(parsed!.personalClaimsMustBeVerified, true);
 });
 
+Deno.test("solution design and advice get a retrieval opportunity while definitions remain general", () => {
+  const design = parseQueryUnderstanding(JSON.stringify({
+    mode: "general", intent: "solution_design", topics: ["movement analysis"], retrieval_queries: [],
+    needs_personal_memory: false, needs_general_knowledge: true,
+    personal_claims_must_be_verified: false, should_surface_resources: false, confidence: 0.8,
+  }));
+  assertEquals(design?.mode, "blended");
+  assertEquals(design?.needsPersonalMemory, true);
+
+  const definition = parseQueryUnderstanding(JSON.stringify({
+    mode: "general", intent: "general_question", topics: ["object detection"], retrieval_queries: [],
+    needs_personal_memory: false, needs_general_knowledge: true,
+    personal_claims_must_be_verified: false, should_surface_resources: false, confidence: 0.9,
+  }));
+  assertEquals(definition?.mode, "general");
+  assertEquals(definition?.needsPersonalMemory, false);
+});
+
 Deno.test("semantic retrieval maps varied mobile ML phrasing to the same verified experience", async () => {
   const cases = [
     ["Did you use TensorFlow Lite before?", ["TensorFlow Lite", "exercise recognition"]],

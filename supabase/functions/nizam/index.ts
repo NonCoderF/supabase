@@ -39,6 +39,11 @@ const isAuthorizedDebugRequest = (req: Request): boolean =>
   Boolean(DIGITAL_NIZAM_DEBUG_TOKEN) &&
   req.headers.get("x-digital-nizam-debug-token") === DIGITAL_NIZAM_DEBUG_TOKEN;
 
+const containsAffirmativeHistoricalClaim = (answer: string): boolean =>
+  /\bi (?:have |previously )?(?:built|worked on|used|implemented|integrated|developed|experienced|created|deployed)\b/i
+    .test(answer) &&
+  !/\bi (?:have not|haven't|did not|didn't|would|wouldn't)\b/i.test(answer);
+
 const jsonResponse = (
   body: Record<string, unknown>,
   status = 200,
@@ -278,7 +283,9 @@ serve(async (req: Request): Promise<Response> => {
     let validation = validatePersonalAnswer(builtPrompt.scope, message, prompt);
     if (includeDebugTrace) validationDiagnostics.initialLocalValidation = validation;
 
-    if (understanding.personalClaimsMustBeVerified) {
+    const requiresClaimVerification = understanding.mode === "personal" || chunks.length > 0 ||
+      containsAffirmativeHistoricalClaim(message);
+    if (understanding.personalClaimsMustBeVerified && requiresClaimVerification) {
       const verificationResult = await callOpenAIChat(
         OPENAI_API_KEY,
         buildClaimVerificationMessages(
@@ -349,7 +356,9 @@ serve(async (req: Request): Promise<Response> => {
       validation = validatePersonalAnswer(retryPrompt.scope, message, prompt);
       if (includeDebugTrace) validationDiagnostics.retryLocalValidation = validation;
 
-      if (validation.ok && understanding.personalClaimsMustBeVerified) {
+      const retryRequiresClaimVerification = understanding.mode === "personal" || chunks.length > 0 ||
+        containsAffirmativeHistoricalClaim(message);
+      if (validation.ok && understanding.personalClaimsMustBeVerified && retryRequiresClaimVerification) {
         const verificationResult = await callOpenAIChat(
           OPENAI_API_KEY,
           buildClaimVerificationMessages(
