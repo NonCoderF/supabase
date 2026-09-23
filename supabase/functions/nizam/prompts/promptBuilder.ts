@@ -119,6 +119,10 @@ export function buildSystemPrompt(
     );
   }
 
+  promptParts.push(
+    "<personal_claim_rules>Historical claims about what Nizam did, built, used, experienced, worked on, believed, or preferred MUST be supported by the verified evidence below. General technical knowledge and future or hypothetical reasoning may go beyond it, but must not be rewritten as personal history. If the evidence does not support a claimed past experience, say so naturally.</personal_claim_rules>",
+  );
+
   if (options.temporalRepair) {
     promptParts.push(
       "TEMPORAL REPAIR INSTRUCTION: The draft contains a temporal contradiction. Vantage Circle is a former employer. The last working day was 8 May 2026. Rewrite the answer accurately in first person.",
@@ -193,7 +197,9 @@ export function buildSystemPrompt(
   if (options.knowledgeChunks && options.knowledgeChunks.length > 0) {
     promptParts.push(
       "VERIFIED RELEVANT NIZAM EXPERIENCE:",
+      "<verified_personal_evidence>",
       options.knowledgeChunks.map(formatChunk).join("\n\n"),
+      "</verified_personal_evidence>",
     );
   }
 

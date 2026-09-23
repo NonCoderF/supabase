@@ -11,8 +11,8 @@ export type PipelineDebugStage =
 export type PerformanceTrace = {
   startedAt: number;
   stages: Record<string, number>;
-  llmCalls: Array<{ purpose: string; model: string; inputChars: number; maxOutputTokens: number }>;
-  embeddingCalls: Array<{ purpose: string; inputCount: number; inputChars: number }>;
+  llmCalls: Array<{ purpose: string; model: string; inputChars: number; maxOutputTokens: number; inputTokens?: number; outputTokens?: number; startedAt?: number; endedAt?: number; durationMs?: number; status?: number | string }>;
+  embeddingCalls: Array<{ purpose: string; inputCount: number; inputChars: number; startedAt?: number; endedAt?: number; durationMs?: number; status?: number | string }>;
 };
 
 export const createPerformanceTrace = (): PerformanceTrace => ({
@@ -39,8 +39,18 @@ export const logPerformanceTrace = (requestId: string, trace: PerformanceTrace, 
       otherMs: Math.max(0, Math.round((totalRequestMs - accounted) * 100) / 100),
       numberOfLLMCalls: trace.llmCalls.length,
       numberOfEmbeddingCalls: trace.embeddingCalls.length,
-      llmCalls: trace.llmCalls,
-      embeddingCalls: trace.embeddingCalls,
+      inputTokens: trace.llmCalls.reduce((sum, call) => sum + (call.inputTokens ?? 0), 0) || null,
+      outputTokens: trace.llmCalls.reduce((sum, call) => sum + (call.outputTokens ?? 0), 0) || null,
+      llmCalls: trace.llmCalls.map((call) => ({
+        ...call,
+        startRelativeMs: call.startedAt === undefined ? undefined : Math.round((call.startedAt - trace.startedAt) * 100) / 100,
+        endRelativeMs: call.endedAt === undefined ? undefined : Math.round((call.endedAt - trace.startedAt) * 100) / 100,
+      })),
+      embeddingCalls: trace.embeddingCalls.map((call) => ({
+        ...call,
+        startRelativeMs: call.startedAt === undefined ? undefined : Math.round((call.startedAt - trace.startedAt) * 100) / 100,
+        endRelativeMs: call.endedAt === undefined ? undefined : Math.round((call.endedAt - trace.startedAt) * 100) / 100,
+      })),
       ...extra,
     },
   }));

@@ -9,15 +9,15 @@ import { isConcretePersonalFactQuery } from "./answers/answerMode.ts";
 import { sanitizeHistory, type ChatMessage } from "./history.ts";
 import { identityProfile } from "./knowledge/identityProfile.ts";
 import { getKnowledgeDiagnostics } from "./knowledge/fileIndex.ts";
-import { callOpenAIChat, type OpenAIMessage } from "./openaiClient.ts";
+import { callOpenAIChat, streamOpenAIChat, type OpenAIMessage } from "./openaiClient.ts";
 import { buildSystemPrompt } from "./prompts/promptBuilder.ts";
 import { resolveRelevantResources, resolveResources, selectEvidenceBackedResources } from "./resources/resourceResolver.ts";
 import { detectIntent } from "./retrieval/intentDetector.ts";
 import { normalizeQuery } from "./retrieval/queryNormalizer.ts";
 import { detectQueryScope } from "./retrieval/queryScope.ts";
-import { buildFallbackUnderstanding, buildUnderstandingMessages, parseQueryUnderstanding, type QueryUnderstanding } from "./retrieval/queryUnderstanding.ts";
+import { buildFallbackUnderstanding, type QueryUnderstanding } from "./retrieval/queryUnderstanding.ts";
 import { retrieveSemanticKnowledge } from "./retrieval/semanticRetriever.ts";
-import { selectRelevantEvidence } from "./retrieval/evidenceSelector.ts";
+import type { EvidenceConnection } from "./retrieval/evidenceSelector.ts";
 import { resolveTemporalState } from "./temporal/temporalFacts.ts";
 import { addPerformanceStage, createPerformanceTrace, createPipelineRequestId, logPerformanceTrace, logPipelineDebug } from "./debug/pipelineDebug.ts";
 
@@ -82,7 +82,7 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const requestId = createPipelineRequestId();
+    const requestId = req.headers.get("x-digital-nizam-client-request-id") || createPipelineRequestId();
     const performanceTrace = createPerformanceTrace();
     const remoteMetrics = { llmCalls: performanceTrace.llmCalls, embeddingCalls: performanceTrace.embeddingCalls };
     const includeDebugTrace = isAuthorizedDebugRequest(req);
@@ -167,18 +167,8 @@ serve(async (req: Request): Promise<Response> => {
 
     let understanding: QueryUnderstanding | null = null;
     const routerStartedAt = performance.now();
-    if (OPENAI_API_KEY) {
-      const understood = await callOpenAIChat(
-        OPENAI_API_KEY,
-        buildUnderstandingMessages(prompt, history),
-        140,
-        0,
-        { ...remoteMetrics, purpose: "contextual_understanding" },
-      );
-      if (understood.ok) understanding = parseQueryUnderstanding(understood.message);
-    }
+    understanding = buildFallbackUnderstanding(history.length > 0 ? "personal" : localScope, detected.intent);
     addPerformanceStage(performanceTrace, "contextResolutionMs", routerStartedAt);
-    understanding ??= buildFallbackUnderstanding(localScope, detected.intent);
     logPipelineDebug(requestId, "router", {
       mode: understanding.mode,
       intent: understanding.intent,
@@ -199,9 +189,11 @@ serve(async (req: Request): Promise<Response> => {
     const scope = understanding.mode === "general" ? "general" : "personal";
     const resolvedQuestion = understanding.resolvedQuestion || prompt;
     const retrievalStartedAt = performance.now();
-    const retrieval = await retrieveSemanticKnowledge(OPENAI_API_KEY, resolvedQuestion, understanding, remoteMetrics);
+    const retrievalQuestion = [prompt, ...history.slice(-6).map((message) => message.content)].join("\n");
+    const retrieval = await retrieveSemanticKnowledge(OPENAI_API_KEY, retrievalQuestion, understanding);
     addPerformanceStage(performanceTrace, "retrievalMs", retrievalStartedAt);
-    performanceTrace.stages.embeddingMs = retrieval.embeddingMs ?? 0;
+    performanceTrace.stages.embeddingMs = 0;
+    performanceTrace.stages.keywordSearchMs = performanceTrace.stages.retrievalMs;
     logPipelineDebug(requestId, "semantic_retrieval_query", {
       query: retrieval.semanticQuery,
       strategy: retrieval.strategy,
@@ -209,18 +201,22 @@ serve(async (req: Request): Promise<Response> => {
     logPipelineDebug(requestId, "raw_retrieval_results", {
       results: retrieval.diagnostics,
     });
+    const performancePath = "FAST";
+    logPipelineDebug(requestId, "router", {
+      performancePath,
+      pathReason: "local hybrid retrieval; final model handles context and relevance",
+    });
     const rerankingStartedAt = performance.now();
-    const evidence = await selectRelevantEvidence(
-      OPENAI_API_KEY,
-      resolvedQuestion,
-      understanding,
-      retrieval.chunks,
-      remoteMetrics,
-    );
+    const evidence = {
+      chunks: retrieval.chunks,
+      connections: [] as EvidenceConnection[],
+      strategy: "retrieval_order" as const,
+    };
     addPerformanceStage(performanceTrace, "rerankingMs", rerankingStartedAt);
     logPipelineDebug(requestId, "reranked_personal_evidence", {
+      rerankerPath: "local_fast_path",
       strategy: evidence.strategy,
-      resolvedQuestion,
+      retrievalQuestion,
       activeTopic: understanding.activeTopic,
       activeEvidenceIds: understanding.activeEvidenceIds,
       recentConcepts: understanding.discussedConcepts,
@@ -288,6 +284,87 @@ serve(async (req: Request): Promise<Response> => {
         content: prompt,
       },
     ];
+
+    // Stream both general and personal answers. Generation-time evidence rules protect personal claims;
+    // blocking verification remains observable only on the exceptional/debug path.
+    const wantsStream = req.headers.get("accept")?.includes("text/event-stream") === true;
+    if (!includeDebugTrace && wantsStream) {
+      const streamEvidenceResources = understanding.contextDependent && !understanding.shouldSurfaceResources
+        ? { resources: [], diagnostics: [] }
+        : selectEvidenceBackedResources(understanding.topics, chunks);
+      const streamExplicitResources = understanding.shouldSurfaceResources
+        ? resolveRelevantResources(prompt, understanding.topics, [...builtPrompt.memories, ...chunks])
+        : [];
+      const streamResources = [...streamEvidenceResources.resources, ...streamExplicitResources]
+        .filter((resource, index, all) => all.findIndex((candidate) => candidate.type === resource.type && candidate.id === resource.id) === index)
+        .slice(0, 1);
+      let streamed: Response;
+      try {
+        streamed = await streamOpenAIChat(OPENAI_API_KEY, messages, { ...remoteMetrics, purpose: "stream_generation" });
+      } catch (streamError) {
+        console.error("Streaming generation request failed; falling back to buffered generation", streamError);
+        streamed = new Response(null, { status: 599 });
+      }
+      if (streamed.ok && streamed.body) {
+        const decoder = new TextDecoder();
+        const encoder = new TextEncoder();
+        const reader = streamed.body.getReader();
+        let sseBuffer = "";
+        let firstModelTokenAt: number | undefined;
+        let firstClientWriteAt: number | undefined;
+        const output = new ReadableStream<Uint8Array>({
+          async pull(controller) {
+            const { done, value } = await reader.read();
+            if (done) {
+              controller.enqueue(encoder.encode(`event: done\ndata: ${JSON.stringify({ resources: streamResources })}\n\n`));
+              controller.close();
+              logPerformanceTrace(requestId, performanceTrace, {
+                performancePath,
+                stream: true,
+                firstModelTokenRelativeMs: firstModelTokenAt === undefined ? null : Math.round((firstModelTokenAt - performanceTrace.startedAt) * 100) / 100,
+                firstClientWriteRelativeMs: firstClientWriteAt === undefined ? null : Math.round((firstClientWriteAt - performanceTrace.startedAt) * 100) / 100,
+                retrievalCandidateCount: retrieval.chunks.length,
+                selectedEvidenceCount: chunks.length,
+                promptTokenEstimate: builtPrompt.estimatedTokens,
+                conversationHistorySize: history.length,
+              });
+              return;
+            }
+            sseBuffer += decoder.decode(value, { stream: true });
+            const lines = sseBuffer.split(/\r?\n/);
+            sseBuffer = lines.pop() ?? "";
+            for (const line of lines) {
+              if (!line.startsWith("data: ")) continue;
+              const payload = line.slice(6).trim();
+              if (payload === "[DONE]") continue;
+              try {
+                const delta = JSON.parse(payload)?.choices?.[0]?.delta?.content;
+                if (typeof delta === "string" && delta) {
+                  const isFirstToken = firstModelTokenAt === undefined;
+                  firstModelTokenAt ??= performance.now();
+                  firstClientWriteAt ??= performance.now();
+                  controller.enqueue(encoder.encode(`event: text\ndata: ${JSON.stringify(delta)}\n\n`));
+                  if (isFirstToken) logPipelineDebug(requestId, "final_generation_context", {
+                    streamEvent: "first_token_and_client_write",
+                    firstModelTokenRelativeMs: Math.round((firstModelTokenAt - performanceTrace.startedAt) * 100) / 100,
+                    firstClientWriteRelativeMs: Math.round((firstClientWriteAt - performanceTrace.startedAt) * 100) / 100,
+                  });
+                }
+              } catch (_error) {
+                // SSE chunks may split JSON records; the next chunk remains authoritative.
+              }
+            }
+          },
+          cancel() {
+            reader.cancel();
+          },
+        });
+        return new Response(output, {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache" },
+        });
+      }
+    }
 
     let validationRetryUsed = false;
     let unsupportedClaims: string[] = [];
@@ -470,7 +547,7 @@ serve(async (req: Request): Promise<Response> => {
       resourceIds: resources.map((resource) => `${resource.type}:${resource.id}`),
       fastPath: false,
       openAICalled: true,
-      queryExpanded: retrieval.strategy === "embedding",
+      queryExpanded: false,
       validationRetryUsed,
     });
 

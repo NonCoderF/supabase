@@ -9,13 +9,10 @@ export type OpenAIResult =
   | { ok: true; message: string }
   | { ok: false; status: number; body: string };
 
-export type OpenAIEmbeddingResult =
-  | { ok: true; embeddings: number[][] }
-  | { ok: false; status: number; body: string };
-
+export type LlmCallMetric = { purpose: string; model: string; inputChars: number; maxOutputTokens: number; inputTokens?: number; outputTokens?: number; startedAt?: number; endedAt?: number; durationMs?: number; status?: number | string };
 export type RemoteCallMetrics = {
-  llmCalls?: Array<{ purpose: string; model: string; inputChars: number; maxOutputTokens: number }>;
-  embeddingCalls?: Array<{ purpose: string; inputCount: number; inputChars: number }>;
+  llmCalls?: LlmCallMetric[];
+  embeddingCalls?: unknown[];
   purpose?: string;
 };
 
@@ -26,12 +23,14 @@ export const callOpenAIChat = async (
   temperature = 0.7,
   metrics?: RemoteCallMetrics,
 ): Promise<OpenAIResult> => {
-  metrics?.llmCalls?.push({
-    purpose: metrics.purpose ?? "chat",
+  const call: LlmCallMetric = {
+    purpose: metrics?.purpose ?? "chat",
     model: "gpt-4o-mini",
     inputChars: messages.reduce((sum, message) => sum + message.content.length, 0),
     maxOutputTokens: maxTokens,
-  });
+    startedAt: performance.now(),
+  };
+  metrics?.llmCalls?.push(call);
   const openAIResponse = await fetch(
     "https://api.openai.com/v1/chat/completions",
     {
@@ -49,6 +48,9 @@ export const callOpenAIChat = async (
     },
   );
 
+  call.endedAt = performance.now();
+  call.durationMs = Math.round((call.endedAt - call.startedAt!) * 100) / 100;
+  call.status = openAIResponse.status;
   if (!openAIResponse.ok) {
     return {
       ok: false,
@@ -58,6 +60,8 @@ export const callOpenAIChat = async (
   }
 
   const data = await openAIResponse.json();
+  call.inputTokens = typeof data?.usage?.prompt_tokens === "number" ? data.usage.prompt_tokens : undefined;
+  call.outputTokens = typeof data?.usage?.completion_tokens === "number" ? data.usage.completion_tokens : undefined;
 
   return {
     ok: true,
@@ -65,42 +69,39 @@ export const callOpenAIChat = async (
   };
 };
 
-export const callOpenAIEmbeddings = async (
+/** Stream plain text deltas from the OpenAI SSE response for safe, non-personal answers. */
+export const streamOpenAIChat = async (
   apiKey: string,
-  inputs: string[],
+  messages: OpenAIMessage[],
   metrics?: RemoteCallMetrics,
-): Promise<OpenAIEmbeddingResult> => {
-  metrics?.embeddingCalls?.push({
-    purpose: metrics.purpose ?? "embeddings",
-    inputCount: inputs.length,
-    inputChars: inputs.reduce((sum, input) => sum + input.length, 0),
-  });
-  const response = await fetch("https://api.openai.com/v1/embeddings", {
+): Promise<Response> => {
+  const call: LlmCallMetric = {
+    purpose: metrics?.purpose ?? "stream_generation",
+    model: "gpt-4o-mini",
+    inputChars: messages.reduce((sum, message) => sum + message.content.length, 0),
+    maxOutputTokens: 600,
+    startedAt: performance.now(),
+  };
+  metrics?.llmCalls?.push(call);
+  const response = await fetch(
+    "https://api.openai.com/v1/chat/completions",
+    {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "text-embedding-3-small",
-      input: inputs,
-      dimensions: 512,
+      model: "gpt-4o-mini",
+      messages,
+      max_tokens: 600,
+      temperature: 0.7,
+      stream: true,
     }),
-  });
-
-  if (!response.ok) {
-    return { ok: false, status: response.status, body: await response.text() };
-  }
-
-  const data = await response.json();
-  const embeddings = Array.isArray(data?.data)
-    ? data.data.sort((a: { index: number }, b: { index: number }) => a.index - b.index)
-      .map((item: { embedding?: unknown }) => item.embedding)
-      .filter((embedding: unknown): embedding is number[] =>
-        Array.isArray(embedding) && embedding.every((value) => typeof value === "number"))
-    : [];
-
-  return embeddings.length === inputs.length
-    ? { ok: true, embeddings }
-    : { ok: false, status: 502, body: "Embedding response was incomplete" };
+    },
+  );
+  call.endedAt = performance.now();
+  call.durationMs = Math.round((call.endedAt - call.startedAt!) * 100) / 100;
+  call.status = response.status;
+  return response;
 };
