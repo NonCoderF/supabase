@@ -1,24 +1,11 @@
 // @ts-ignore
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { getTemplateAnswer } from "./answers/templateAnswers.ts";
-import { getTemporalAnswer } from "./answers/temporalAnswers.ts";
-import { personalizeAnswer } from "./answers/personalizeAnswer.ts";
-import { buildClaimVerificationMessages, parseClaimVerification } from "./answers/personalClaimVerifier.ts";
-import { validatePersonalAnswer } from "./answers/responseValidator.ts";
-import { isConcretePersonalFactQuery } from "./answers/answerMode.ts";
 import { sanitizeHistory, type ChatMessage } from "./history.ts";
-import { identityProfile } from "./knowledge/identityProfile.ts";
-import { getKnowledgeDiagnostics } from "./knowledge/fileIndex.ts";
 import { callOpenAIChat, streamOpenAIChat, type OpenAIMessage } from "./openaiClient.ts";
-import { buildSystemPrompt } from "./prompts/promptBuilder.ts";
-import { resolveRelevantResources, resolveResources, selectEvidenceBackedResources } from "./resources/resourceResolver.ts";
-import { detectIntent } from "./retrieval/intentDetector.ts";
-import { normalizeQuery } from "./retrieval/queryNormalizer.ts";
-import { detectQueryScope } from "./retrieval/queryScope.ts";
-import { buildFallbackUnderstanding, type QueryUnderstanding } from "./retrieval/queryUnderstanding.ts";
-import { retrieveSemanticKnowledge } from "./retrieval/semanticRetriever.ts";
-import type { EvidenceConnection } from "./retrieval/evidenceSelector.ts";
-import { resolveTemporalState } from "./temporal/temporalFacts.ts";
+import { buildSimpleSystemPrompt } from "./prompts/simplePromptBuilder.ts";
+import { resolveTurnResources } from "./resources/resourceResolver.ts";
+import { identityProfile } from "./knowledge/identityProfile.ts";
+import { retrieveLocalKeywordKnowledge } from "./retrieval/localKeywordRetriever.ts";
 import { addPerformanceStage, createPerformanceTrace, createPipelineRequestId, logPerformanceTrace, logPipelineDebug } from "./debug/pipelineDebug.ts";
 
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
@@ -75,8 +62,128 @@ const readRequest = async (req: Request): Promise<{
   };
 };
 
+const handleSimpleGeneration = async (req: Request): Promise<Response> => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const requestId = req.headers.get("x-digital-nizam-client-request-id") || createPipelineRequestId();
+  const performanceTrace = createPerformanceTrace();
+  const remoteMetrics = { llmCalls: performanceTrace.llmCalls, embeddingCalls: performanceTrace.embeddingCalls };
+  const includeDebugTrace = isAuthorizedDebugRequest(req);
+  const { prompt, history, historyWasInvalid } = await readRequest(req);
+  if (historyWasInvalid) return jsonResponse({ error: "history must be an array" }, 400);
+  if (!prompt) return jsonResponse({ error: "prompt required" }, 400);
+  if (!OPENAI_API_KEY) return jsonResponse({ error: "OpenAI API key is not configured" }, 500);
+
+  const retrievalStartedAt = performance.now();
+  const retrieval = await retrieveLocalKeywordKnowledge(prompt, history.map((message) => message.content));
+  addPerformanceStage(performanceTrace, "retrievalMs", retrievalStartedAt);
+  performanceTrace.stages.embeddingMs = 0;
+  performanceTrace.stages.keywordSearchMs = performanceTrace.stages.retrievalMs;
+  logPipelineDebug(requestId, "raw_retrieval_results", { query: retrieval.query, strategy: retrieval.strategy, results: retrieval.diagnostics });
+
+  const promptStartedAt = performance.now();
+  const builtPrompt = buildSimpleSystemPrompt({ userPrompt: prompt, recentConversation: history, knowledgeChunks: retrieval.chunks });
+  addPerformanceStage(performanceTrace, "promptAssemblyMs", promptStartedAt);
+  logPipelineDebug(requestId, "final_generation_context", {
+    historyMessages: history.length,
+    retrievedIds: retrieval.chunks.map((chunk) => chunk.id),
+    estimatedTokens: builtPrompt.estimatedTokens,
+  });
+
+  const messages: OpenAIMessage[] = [
+    { role: "system", content: builtPrompt.systemPrompt },
+    { role: "user", content: prompt },
+  ];
+  const resources = resolveTurnResources(
+    prompt,
+    history.map((message) => message.content),
+    retrieval.chunks,
+  ).slice(0, 1);
+
+  const wantsStream = req.headers.get("accept")?.includes("text/event-stream") === true;
+  if (wantsStream) {
+    const generationStartedAt = performance.now();
+    const streamed = await streamOpenAIChat(OPENAI_API_KEY, messages, { ...remoteMetrics, purpose: "stream_generation" });
+    addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
+    if (!streamed.ok || !streamed.body) {
+      return jsonResponse({ error: "OpenAI request failed", status: streamed.status }, 502);
+    }
+
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+    const reader = streamed.body.getReader();
+    let sseBuffer = "";
+    let firstModelTokenAt: number | undefined;
+    let firstClientWriteAt: number | undefined;
+    const output = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.enqueue(encoder.encode(`event: done\ndata: ${JSON.stringify({ resources })}\n\n`));
+          controller.close();
+          logPerformanceTrace(requestId, performanceTrace, {
+            stream: true,
+            promptTokenEstimate: builtPrompt.estimatedTokens,
+            firstModelTokenRelativeMs: firstModelTokenAt === undefined ? null : Math.round((firstModelTokenAt - performanceTrace.startedAt) * 100) / 100,
+            browserFirstRenderRelativeMs: firstClientWriteAt === undefined ? null : Math.round((firstClientWriteAt - performanceTrace.startedAt) * 100) / 100,
+            llmCallCount: performanceTrace.llmCalls.length,
+            embeddingCallCount: performanceTrace.embeddingCalls.length,
+          });
+          return;
+        }
+        sseBuffer += decoder.decode(value, { stream: true });
+        const lines = sseBuffer.split(/\r?\n/);
+        sseBuffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const payload = line.slice(6).trim();
+          if (payload === "[DONE]") continue;
+          try {
+            const delta = JSON.parse(payload)?.choices?.[0]?.delta?.content;
+            if (typeof delta === "string" && delta) {
+              firstModelTokenAt ??= performance.now();
+              firstClientWriteAt ??= performance.now();
+              controller.enqueue(encoder.encode(`event: text\ndata: ${JSON.stringify(delta)}\n\n`));
+            }
+          } catch (_error) {
+            // The next SSE chunk completes split JSON records.
+          }
+        }
+      },
+      cancel() { reader.cancel(); },
+    });
+    return new Response(output, { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache" } });
+  }
+
+  const generationStartedAt = performance.now();
+  const generated = await callOpenAIChat(OPENAI_API_KEY, messages, 600, 0.7, { ...remoteMetrics, purpose: "final_generation" });
+  addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
+  if (!generated.ok) return jsonResponse({ error: "OpenAI request failed", status: generated.status }, 502);
+
+  const responsePayload = {
+    reply: generated.message,
+    resources,
+    ...(includeDebugTrace ? { debug: { requestId, retrieval, promptTokenEstimate: builtPrompt.estimatedTokens, llmCallCount: performanceTrace.llmCalls.length, embeddingCallCount: performanceTrace.embeddingCalls.length } } : {}),
+  };
+  const response = jsonResponse(responsePayload);
+  logPerformanceTrace(requestId, performanceTrace, {
+    keywordRetrievalMs: performanceTrace.stages.retrievalMs,
+    promptAssemblyMs: performanceTrace.stages.promptAssemblyMs,
+    promptTokenEstimate: builtPrompt.estimatedTokens,
+    generationTotalMs: performanceTrace.stages.finalGenerationMs,
+    llmCallCount: performanceTrace.llmCalls.length,
+    embeddingCallCount: performanceTrace.embeddingCalls.length,
+    totalRequestMs: Math.round((performance.now() - performanceTrace.startedAt) * 100) / 100,
+  });
+  return response;
+};
+
 // @ts-ignore
 serve(async (req: Request): Promise<Response> => {
+  return handleSimpleGeneration(req);
+});
+
+/* Legacy multi-stage handler retained temporarily for regression reference; production returns above.
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -618,6 +725,7 @@ serve(async (req: Request): Promise<Response> => {
     }, 500);
   }
 });
+*/
 
 type DecisionLog = {
   normalized: string;

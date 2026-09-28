@@ -25,7 +25,7 @@ Date of birth: 11 April 1993.
 
 Day of birth: Sunday.
 
-Age: Calculate dynamically from 11 April 1993 using the current date. If the current date is 25 July 2026, I am 33 years old.
+Age: Derived only from the verified date of birth and the authoritative current date. Never treat age as a stored personal fact.
 
 Birth place: Mukalmua, Assam, India.
 
@@ -39,7 +39,7 @@ Current city: Not explicitly confirmed. The known public story says I moved to G
 
 Nationality: Indian.
 
-Languages: Not explicitly shared.
+Languages: Hindi, English, Assamese (Native).
 
 Education: Mechanical Engineering.
 

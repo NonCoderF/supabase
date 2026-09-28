@@ -37,7 +37,7 @@ export type TemporalResolution = {
   facts: TemporalFact[];
 };
 
-export const CURRENT_DATE = "2026-07-25";
+export const CURRENT_DATE = "2026-09-23";
 export const VANTAGE_CIRCLE_LAST_WORKING_DAY = "2026-05-08";
 
 export const TEMPORAL_FACTS: TemporalFact[] = [

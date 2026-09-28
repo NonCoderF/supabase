@@ -277,6 +277,38 @@ export const resolveRelevantResources = (
     .map(stripInternalFields);
 };
 
+const CONTEXTUAL_RESOURCE_FOLLOW_UP = /\b(there|that|same|future|timeline|capabilities|problems|issues|challenges|would you|do the same|next)\b/i;
+
+/**
+ * Select cards for this turn only. Recent conversation can establish the subject
+ * for an obvious follow-up, but unrelated turns do not inherit the previous card.
+ */
+export const resolveTurnResources = (
+  query: string,
+  recentConversation: string[],
+  memories: ResourceSource[],
+): ResourceCard[] => {
+  const currentText = normalizeQuery(query);
+  const directMatches = RESOURCES.filter((resource) =>
+    resource.keywords.some((keyword) => currentText.includes(normalizeQuery(keyword)))
+  );
+
+  const searchText = directMatches.length || !CONTEXTUAL_RESOURCE_FOLLOW_UP.test(query)
+    ? currentText
+    : normalizeQuery([...recentConversation.slice(-6), query].join(" "));
+  const matched = directMatches.length
+    ? directMatches
+    : RESOURCES.filter((resource) => resource.keywords.some((keyword) => searchText.includes(normalizeQuery(keyword))));
+  const memoryIds = new Set(memories.map((memory) => memory.id));
+  const supported = matched.filter((resource) =>
+    !resource.memoryIds?.length || resource.memoryIds.some((id) => memoryIds.has(id))
+  );
+
+  return uniqueResources(supported.length ? supported : matched)
+    .slice(0, 2)
+    .map(stripInternalFields);
+};
+
 export const selectEvidenceBackedResources = (
   topics: string[],
   evidence: ResourceSource[],
