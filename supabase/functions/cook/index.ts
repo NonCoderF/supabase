@@ -46,8 +46,6 @@ const SUPPORTED_MIME_TYPES = new Set([
 ]);
 const IMAGE_SEARCH_CONCURRENCY = 4;
 const IMAGE_SEARCH_TIMEOUT_MS = 3500;
-const IMAGE_SEARCH_USER_AGENT =
-  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/122.0 Safari/537.36";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -684,84 +682,22 @@ async function fetchWithTimeout(
 }
 
 function buildRecipeImageQuery(recipeName: string, cuisine: string): string {
-  return `${recipeName.trim()} ${cuisine.trim()} food dish`;
+  return `${recipeName.trim()} ${cuisine.trim()} recipe food`;
 }
 
-function decodeSearchUrl(value: string): string {
-  return value
-    .replace(/\\u003d/gi, "=")
-    .replace(/\\u0026/gi, "&")
-    .replace(/\\\//g, "/")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"');
-}
-
-function isBlockedImageHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  return host === "google.com" || host.startsWith("google.") ||
-    host.startsWith("www.google.") || host.endsWith(".google.com") ||
-    host === "gstatic.com" || host.endsWith(".gstatic.com") ||
-    host.endsWith(".googleusercontent.com") || host === "ggpht.com" ||
-    host.endsWith(".ggpht.com");
-}
-
-function isPlausibleImageUrl(value: string): boolean {
-  if (!value || value.startsWith("data:") || value.startsWith("blob:")) {
-    return false;
-  }
+function isPlausibleImageUrl(value: unknown): value is string {
+  if (
+    typeof value !== "string" || value.startsWith("data:") ||
+    value.startsWith("blob:")
+  ) return false;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || isBlockedImageHost(url.hostname)) {
-      return false;
-    }
-    const text = `${url.hostname}${url.pathname}${url.search}`.toLowerCase();
-    if (
-      /logo|sprite|favicon|icon|avatar|captcha|pixel|tracking|\.gif(?:$|[?#])/
-        .test(text)
-    ) {
-      return false;
-    }
-    return url.hostname.length > 3 && value.length < 2048;
+    return url.protocol === "https:" &&
+      !/\.gif(?:$|[?#])/i.test(url.pathname) &&
+      url.hostname.length > 3 && value.length < 2048;
   } catch {
     return false;
   }
-}
-
-function extractSearchImageCandidates(html: string): string[] {
-  const imageCandidates = new Set<string>();
-  const candidates = new Set<string>();
-  const normalizedHtml = decodeSearchUrl(html);
-  const imageAttributePattern =
-    /<(?:img|source)\b[^>]*(?:src|data-src|data-iurl)=["']([^"']+)["'][^>]*>/gi;
-  for (const match of normalizedHtml.matchAll(imageAttributePattern)) {
-    const candidate = decodeSearchUrl(match[1]).replace(/[),.;]+$/, "");
-    if (isPlausibleImageUrl(candidate)) imageCandidates.add(candidate);
-  }
-  for (const match of normalizedHtml.matchAll(/https?:\/\/[^"'\s<>]+/gi)) {
-    const candidate = decodeSearchUrl(match[0]).replace(/[),.;]+$/, "");
-    if (isPlausibleImageUrl(candidate)) candidates.add(candidate);
-  }
-  return [...new Set([...imageCandidates, ...candidates])];
-}
-
-function extractSearchSourceUrl(html: string, imageUrl: string): string | null {
-  const anchorPattern = /<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi;
-  for (const match of html.matchAll(anchorPattern)) {
-    const href = decodeSearchUrl(match[1]);
-    try {
-      const url = new URL(href, "https://www.google.com");
-      if (url.protocol !== "https:" || isBlockedImageHost(url.hostname)) {
-        continue;
-      }
-      if (url.href === imageUrl || /google\.[^/]+\/search/.test(url.hostname)) {
-        continue;
-      }
-      return url.href;
-    } catch {
-      continue;
-    }
-  }
-  return null;
 }
 
 async function readRecipeImageCache(
@@ -854,59 +790,59 @@ async function findRecipeImage(
     }
     console.log("IMAGE_SEARCH_CACHE_MISS", recipeKey);
 
-    const params = new URLSearchParams({
-      tbm: "isch",
-      safe: "active",
-      hl: "en",
-      q: query,
-    });
-    console.log("IMAGE_SEARCH_QUERY", query);
-    const response = await fetchWithTimeout(
-      `https://www.google.com/search?${params.toString()}`,
-      {
-        headers: {
-          Accept: "text/html,application/xhtml+xml",
-          "User-Agent": IMAGE_SEARCH_USER_AGENT,
-        },
-      },
-      IMAGE_SEARCH_TIMEOUT_MS,
-    );
-    if (!response.ok) {
-      console.error("IMAGE_SEARCH_BLOCKED", `status=${response.status}`);
-      return null;
+    const queries = [query, recipeName.trim()];
+    for (const searchQuery of [...new Set(queries)]) {
+      const params = new URLSearchParams({ q: searchQuery, page_size: "5" });
+      console.log("IMAGE_SEARCH_QUERY", searchQuery);
+      const response = await fetchWithTimeout(
+        `https://api.openverse.org/v1/images/?${params.toString()}`,
+        { headers: { Accept: "application/json" } },
+        IMAGE_SEARCH_TIMEOUT_MS,
+      );
+      if (!response.ok) {
+        console.error("IMAGE_SEARCH_FAILURE", `status=${response.status}`);
+        return null;
+      }
+
+      const data = await response.json() as {
+        results?: Array<{
+          url?: unknown;
+          thumbnail?: unknown;
+          foreign_landing_url?: unknown;
+        }>;
+      };
+      const candidates = (data.results ?? []).filter((result) =>
+        isPlausibleImageUrl(result.url) || isPlausibleImageUrl(result.thumbnail)
+      );
+      console.log(
+        "IMAGE_SEARCH_RESPONSE",
+        `status=${response.status}`,
+        `candidates=${candidates.length}`,
+      );
+      if (candidates.length === 0) continue;
+
+      const image: RecipeImage = {
+        imageUrl: isPlausibleImageUrl(candidates[0].url)
+          ? candidates[0].url
+          : isPlausibleImageUrl(candidates[0].thumbnail)
+          ? candidates[0].thumbnail
+          : null,
+        imageSourceUrl: typeof candidates[0].foreign_landing_url === "string" &&
+            /^https:\/\//i.test(candidates[0].foreign_landing_url)
+          ? candidates[0].foreign_landing_url
+          : null,
+      };
+      console.log(
+        "IMAGE_SEARCH_SUCCESS",
+        `hasImage=${Boolean(image.imageUrl)}`,
+        `hasSource=${Boolean(image.imageSourceUrl)}`,
+      );
+      await writeRecipeImageCache(recipeKey, recipeName, cuisine, image);
+      return image;
     }
 
-    const html = await response.text();
-    if (
-      !html ||
-      /captcha|unusual traffic|robot check|consent.google|httpservice\/retry|SG_REL|trouble accessing Google Search/i
-        .test(html)
-    ) {
-      console.error("IMAGE_SEARCH_BLOCKED", "reason=captcha_or_block_page");
-      return null;
-    }
-    const candidates = extractSearchImageCandidates(html);
-    console.log(
-      "IMAGE_SEARCH_RESPONSE",
-      `status=${response.status}`,
-      `candidates=${candidates.length}`,
-    );
-    if (candidates.length === 0) {
-      console.log("IMAGE_SEARCH_NO_RESULTS", `query=${JSON.stringify(query)}`);
-      return null;
-    }
-
-    const image: RecipeImage = {
-      imageUrl: candidates[0],
-      imageSourceUrl: extractSearchSourceUrl(html, candidates[0]),
-    };
-    console.log(
-      "IMAGE_SEARCH_SUCCESS",
-      `hasImage=${Boolean(image.imageUrl)}`,
-      `hasSource=${Boolean(image.imageSourceUrl)}`,
-    );
-    await writeRecipeImageCache(recipeKey, recipeName, cuisine, image);
-    return image;
+    console.log("IMAGE_SEARCH_NO_RESULT", `query=${JSON.stringify(query)}`);
+    return null;
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       console.error("IMAGE_SEARCH_TIMEOUT", recipeKey);
