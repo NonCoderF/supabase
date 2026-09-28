@@ -44,6 +44,10 @@ const SUPPORTED_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
 ]);
+const IMAGE_SEARCH_CONCURRENCY = 4;
+const IMAGE_SEARCH_TIMEOUT_MS = 3500;
+const IMAGE_SEARCH_USER_AGENT =
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/122.0 Safari/537.36";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -91,6 +95,8 @@ export interface Recipe {
   name: string;
   description: string;
   cuisine: string;
+  imageUrl: string | null;
+  imageSourceUrl: string | null;
   usedIngredients: string[];
   missingIngredients: string[];
   optionalIngredients: string[];
@@ -98,6 +104,11 @@ export interface Recipe {
   difficulty: "Easy" | "Medium" | "Hard";
   servings: number;
   steps: string[];
+}
+
+export interface RecipeImage {
+  imageUrl: string | null;
+  imageSourceUrl: string | null;
 }
 
 interface AuthContext {
@@ -436,6 +447,9 @@ function validateRecipeArray(
       typeof recipe.cuisine !== "string" ||
       recipe.cuisine.trim().length === 0 ||
       (expectedCuisine !== undefined && recipe.cuisine !== expectedCuisine) ||
+      !(recipe.imageUrl === null || typeof recipe.imageUrl === "string") ||
+      !(recipe.imageSourceUrl === null ||
+        typeof recipe.imageSourceUrl === "string") ||
       !isStringArray(recipe.usedIngredients) ||
       !isStringArray(recipe.missingIngredients) ||
       !isStringArray(recipe.optionalIngredients) ||
@@ -481,6 +495,8 @@ function validateRecipeArray(
       name: recipe.name.trim(),
       description: recipe.description.trim(),
       cuisine: recipe.cuisine.trim(),
+      imageUrl: recipe.imageUrl ?? null,
+      imageSourceUrl: recipe.imageSourceUrl ?? null,
       usedIngredients,
       missingIngredients,
       optionalIngredients: recipe.optionalIngredients.map((item) => item.trim())
@@ -527,7 +543,7 @@ ${
         : "Return as many distinct, realistic and relevant recipes as the ingredients reasonably support across cuisines worldwide. In this open mode, the cuisine field may be any genuine cuisine, including cuisines outside the user's filter list."
     } Do not invent dishes just to increase the result count. Stop when further suggestions would be duplicates, trivial variations, unrealistic, culturally inappropriate, or require many missing ingredients. Avoid fundamentally duplicate recipes and prefer one strong representative preparation. In any mode, do not return the same fundamental dish under translated names. Assamese recipes should be genuinely Assamese-style where reasonably supported, such as bhaji, pitika, tenga, khar, simple jul/jool, or appropriate xaak preparations. Chinese may include practical Indian-Chinese home cooking when appropriate, but label it honestly.
 
-Use only photographed ingredients in usedIngredients. Put genuinely required undetected ingredients in missingIngredients, keeping that list minimal. Put helpful but nonessential additions in optionalIngredients. Order recipes by practical usefulness and by fewer missing ingredients. Each recipe must have 4 to 8 concise cooking steps and realistic time, difficulty, and servings.
+Use only photographed ingredients in usedIngredients. Put genuinely required undetected ingredients in missingIngredients, keeping that list minimal. Put helpful but nonessential additions in optionalIngredients. Order recipes by practical usefulness and by fewer missing ingredients. Each recipe must have 4 to 8 concise cooking steps and realistic time, difficulty, and servings. Set imageUrl and imageSourceUrl to null; the server adds image-search results after recipe generation.
 
 Normalize ingredient names and return JSON only.`;
 
@@ -605,6 +621,8 @@ function recipeSchema() {
       "name",
       "description",
       "cuisine",
+      "imageUrl",
+      "imageSourceUrl",
       "usedIngredients",
       "missingIngredients",
       "optionalIngredients",
@@ -618,6 +636,8 @@ function recipeSchema() {
       name: { type: "string" },
       description: { type: "string" },
       cuisine: { type: "string", minLength: 1 },
+      imageUrl: { type: ["string", "null"] },
+      imageSourceUrl: { type: ["string", "null"] },
       usedIngredients: { type: "array", items: { type: "string" } },
       missingIngredients: { type: "array", items: { type: "string" } },
       optionalIngredients: { type: "array", items: { type: "string" } },
@@ -642,6 +662,305 @@ function extractOutputText(data: {
   return data.output?.flatMap((item) => item.content ?? [])
     .map((item) => typeof item.text === "string" ? item.text : "")
     .join("") ?? "";
+}
+
+function normalizeRecipeKey(recipeName: string, cuisine: string): string {
+  return `${cuisine.trim().toLowerCase()}::${recipeName.trim().toLowerCase()}`
+    .replace(/\s+/g, " ");
+}
+
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function buildRecipeImageQuery(recipeName: string, cuisine: string): string {
+  return `${recipeName.trim()} ${cuisine.trim()} food dish`;
+}
+
+function decodeSearchUrl(value: string): string {
+  return value
+    .replace(/\\u003d/gi, "=")
+    .replace(/\\u0026/gi, "&")
+    .replace(/\\\//g, "/")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"');
+}
+
+function isBlockedImageHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return host === "google.com" || host.startsWith("google.") ||
+    host.startsWith("www.google.") || host.endsWith(".google.com") ||
+    host === "gstatic.com" || host.endsWith(".gstatic.com") ||
+    host.endsWith(".googleusercontent.com") || host === "ggpht.com" ||
+    host.endsWith(".ggpht.com");
+}
+
+function isPlausibleImageUrl(value: string): boolean {
+  if (!value || value.startsWith("data:") || value.startsWith("blob:")) {
+    return false;
+  }
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || isBlockedImageHost(url.hostname)) {
+      return false;
+    }
+    const text = `${url.hostname}${url.pathname}${url.search}`.toLowerCase();
+    if (
+      /logo|sprite|favicon|icon|avatar|captcha|pixel|tracking|\.gif(?:$|[?#])/
+        .test(text)
+    ) {
+      return false;
+    }
+    return url.hostname.length > 3 && value.length < 2048;
+  } catch {
+    return false;
+  }
+}
+
+function extractSearchImageCandidates(html: string): string[] {
+  const imageCandidates = new Set<string>();
+  const candidates = new Set<string>();
+  const normalizedHtml = decodeSearchUrl(html);
+  const imageAttributePattern =
+    /<(?:img|source)\b[^>]*(?:src|data-src|data-iurl)=["']([^"']+)["'][^>]*>/gi;
+  for (const match of normalizedHtml.matchAll(imageAttributePattern)) {
+    const candidate = decodeSearchUrl(match[1]).replace(/[),.;]+$/, "");
+    if (isPlausibleImageUrl(candidate)) imageCandidates.add(candidate);
+  }
+  for (const match of normalizedHtml.matchAll(/https?:\/\/[^"'\s<>]+/gi)) {
+    const candidate = decodeSearchUrl(match[0]).replace(/[),.;]+$/, "");
+    if (isPlausibleImageUrl(candidate)) candidates.add(candidate);
+  }
+  return [...new Set([...imageCandidates, ...candidates])];
+}
+
+function extractSearchSourceUrl(html: string, imageUrl: string): string | null {
+  const anchorPattern = /<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi;
+  for (const match of html.matchAll(anchorPattern)) {
+    const href = decodeSearchUrl(match[1]);
+    try {
+      const url = new URL(href, "https://www.google.com");
+      if (url.protocol !== "https:" || isBlockedImageHost(url.hostname)) {
+        continue;
+      }
+      if (url.href === imageUrl || /google\.[^/]+\/search/.test(url.hostname)) {
+        continue;
+      }
+      return url.href;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+async function readRecipeImageCache(
+  recipeKey: string,
+): Promise<RecipeImage | null> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return null;
+
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/recipe_image_cache?recipe_key=eq.${
+      encodeURIComponent(recipeKey)
+    }&select=image_url,source_url&limit=1`;
+    const response = await fetchWithTimeout(url, {
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      },
+    }, 1500);
+    if (!response.ok) return null;
+    const rows = await response.json() as Array<{
+      image_url?: unknown;
+      source_url?: unknown;
+    }>;
+    const row = rows[0];
+    if (!row || typeof row.image_url !== "string") return null;
+    return {
+      imageUrl: row.image_url,
+      imageSourceUrl: typeof row.source_url === "string"
+        ? row.source_url
+        : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function writeRecipeImageCache(
+  recipeKey: string,
+  recipeName: string,
+  cuisine: string,
+  image: RecipeImage,
+): Promise<void> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !image.imageUrl) return;
+
+  try {
+    const response = await fetchWithTimeout(
+      `${SUPABASE_URL}/rest/v1/recipe_image_cache`,
+      {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        },
+        body: JSON.stringify({
+          recipe_key: recipeKey,
+          recipe_name: recipeName,
+          cuisine,
+          image_url: image.imageUrl,
+          source_url: image.imageSourceUrl,
+        }),
+      },
+      1500,
+    );
+    if (!response.ok) {
+      console.error("IMAGE_SEARCH_CACHE_WRITE_FAILURE", response.status);
+    }
+  } catch (error) {
+    console.error(
+      "IMAGE_SEARCH_CACHE_WRITE_FAILURE",
+      error instanceof Error ? error.message : error,
+    );
+  }
+}
+
+async function findRecipeImage(
+  recipeName: string,
+  cuisine: string,
+): Promise<RecipeImage | null> {
+  const startedAt = performance.now();
+  const recipeKey = normalizeRecipeKey(recipeName, cuisine);
+  const query = buildRecipeImageQuery(recipeName, cuisine);
+  console.log("IMAGE_SEARCH_START", `recipe=${JSON.stringify(recipeName)}`);
+  try {
+    const cached = await readRecipeImageCache(recipeKey);
+    if (cached) {
+      console.log("IMAGE_SEARCH_CACHE_HIT", recipeKey);
+      console.log("IMAGE_SEARCH_SUCCESS", "source=cache");
+      return cached;
+    }
+    console.log("IMAGE_SEARCH_CACHE_MISS", recipeKey);
+
+    const params = new URLSearchParams({
+      tbm: "isch",
+      safe: "active",
+      hl: "en",
+      q: query,
+    });
+    console.log("IMAGE_SEARCH_QUERY", query);
+    const response = await fetchWithTimeout(
+      `https://www.google.com/search?${params.toString()}`,
+      {
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          "User-Agent": IMAGE_SEARCH_USER_AGENT,
+        },
+      },
+      IMAGE_SEARCH_TIMEOUT_MS,
+    );
+    if (!response.ok) {
+      console.error("IMAGE_SEARCH_BLOCKED", `status=${response.status}`);
+      return null;
+    }
+
+    const html = await response.text();
+    if (
+      !html ||
+      /captcha|unusual traffic|robot check|consent.google|httpservice\/retry|SG_REL|trouble accessing Google Search/i
+        .test(html)
+    ) {
+      console.error("IMAGE_SEARCH_BLOCKED", "reason=captcha_or_block_page");
+      return null;
+    }
+    const candidates = extractSearchImageCandidates(html);
+    console.log(
+      "IMAGE_SEARCH_RESPONSE",
+      `status=${response.status}`,
+      `candidates=${candidates.length}`,
+    );
+    if (candidates.length === 0) {
+      console.log("IMAGE_SEARCH_NO_RESULTS", `query=${JSON.stringify(query)}`);
+      return null;
+    }
+
+    const image: RecipeImage = {
+      imageUrl: candidates[0],
+      imageSourceUrl: extractSearchSourceUrl(html, candidates[0]),
+    };
+    console.log(
+      "IMAGE_SEARCH_SUCCESS",
+      `hasImage=${Boolean(image.imageUrl)}`,
+      `hasSource=${Boolean(image.imageSourceUrl)}`,
+    );
+    await writeRecipeImageCache(recipeKey, recipeName, cuisine, image);
+    return image;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      console.error("IMAGE_SEARCH_TIMEOUT", recipeKey);
+    } else {
+      console.error(
+        "IMAGE_SEARCH_FAILURE",
+        recipeKey,
+        error instanceof Error ? error.message : error,
+      );
+    }
+    return null;
+  } finally {
+    console.log(
+      "IMAGE_SEARCH_DURATION",
+      recipeKey,
+      Math.round(performance.now() - startedAt),
+    );
+  }
+}
+
+async function enrichRecipesWithImages(recipes: Recipe[]): Promise<Recipe[]> {
+  const uniqueKeys = [
+    ...new Set(
+      recipes.map((recipe) => normalizeRecipeKey(recipe.name, recipe.cuisine)),
+    ),
+  ];
+  const images = new Map<string, RecipeImage | null>();
+  let nextIndex = 0;
+
+  const worker = async (): Promise<void> => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= uniqueKeys.length) return;
+      const key = uniqueKeys[index];
+      const recipe = recipes.find((item) =>
+        normalizeRecipeKey(item.name, item.cuisine) === key
+      );
+      if (recipe) {
+        images.set(key, await findRecipeImage(recipe.name, recipe.cuisine));
+      }
+    }
+  };
+
+  const workerCount = Math.min(IMAGE_SEARCH_CONCURRENCY, uniqueKeys.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  return recipes.map((recipe) => {
+    const image = images.get(normalizeRecipeKey(recipe.name, recipe.cuisine));
+    return {
+      ...recipe,
+      imageUrl: image?.imageUrl ?? null,
+      imageSourceUrl: image?.imageSourceUrl ?? null,
+    };
+  });
 }
 
 async function handleRequest(req: Request): Promise<Response> {
@@ -707,6 +1026,26 @@ async function handleRequest(req: Request): Promise<Response> {
         Math.round(performance.now() - recipeStartedAt),
       );
       console.log("returned recipes:", 0);
+    }
+
+    if (!analysis.recipeGenerationError && analysis.recipes.length > 0) {
+      try {
+        analysis.recipes = await enrichRecipesWithImages(analysis.recipes);
+      } catch (imageError) {
+        console.error(
+          "IMAGE_SEARCH_FAILURE",
+          imageError instanceof Error ? imageError.message : imageError,
+        );
+        analysis.recipes = analysis.recipes.map((recipe) => ({
+          ...recipe,
+          imageUrl: null,
+          imageSourceUrl: null,
+        }));
+      }
+      console.log(
+        "recipes with images:",
+        analysis.recipes.filter((recipe) => recipe.imageUrl !== null).length,
+      );
     }
 
     console.log(
