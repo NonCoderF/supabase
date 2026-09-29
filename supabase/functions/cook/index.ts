@@ -312,7 +312,7 @@ Do not invent ingredients that are not visibly supported by the image.
 
 An image is valid if it contains at least one reasonably recognizable edible ingredient or cooking ingredient.
 
-An image should be invalid when it contains no recognizable cooking ingredient, is too unclear to identify anything reliably, or primarily contains unrelated objects.
+An image should be invalid when it contains no recognizable cooking ingredient, is too unclear to identify anything reliably, or primarily contains unrelated objects. Explicitly reject images primarily showing raw blood, wounds, injuries, body parts, medical conditions, medicines, pills, capsules, injections, medical supplies, cleaning products, chemicals, weapons, or other unsafe/non-food objects. Do not treat medicine or medical packaging as a cooking ingredient. Graphic or disturbing content is never a valid ingredient image.
 
 Return concise structured JSON only. Normalize obvious duplicates such as "Tomatoes" to "tomato". Keep distinctions such as "red onion" and "onion" only when useful. Confidence is recognition confidence from 0 to 1, not a mathematically calibrated probability.`;
 
