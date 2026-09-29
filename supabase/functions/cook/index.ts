@@ -304,7 +304,7 @@ async function analyzeIngredientImages(
 
 Analyze all supplied images.
 
-Identify visible edible ingredients that could reasonably be used for cooking.
+Identify visible edible ingredients that could reasonably be used for cooking. This includes raw or cooked fish, seafood, meat, poultry, eggs, and other animal proteins when they are clearly presented as food or ingredients. Raw meat or fish may be valid even when uncooked; distinguish food ingredients from wounds, body parts, or graphic non-food content.
 
 Examples: tomato, potato, onion, egg, chicken, rice, garlic, ginger, carrot, cheese, milk, bread, spices, etc.
 
@@ -336,7 +336,7 @@ Return concise structured JSON only. Normalize obvious duplicates such as "Tomat
       Authorization: `Bearer ${OPENAI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: "gpt-4.1-mini",
       input: [{ role: "user", content }],
       instructions: systemPrompt,
       temperature: 0,
@@ -556,7 +556,7 @@ Normalize ingredient names and return JSON only.`;
       Authorization: `Bearer ${OPENAI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: "gpt-4.1-mini",
       instructions: systemPrompt,
       input: [{
         role: "user",
