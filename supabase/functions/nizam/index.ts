@@ -156,7 +156,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   }
 
   const generationStartedAt = performance.now();
-  const generated = await callOpenAIChat(OPENAI_API_KEY, messages, 600, 0.7, { ...remoteMetrics, purpose: "final_generation" });
+  const generated = await callOpenAIChat(OPENAI_API_KEY, messages, 100, 0.7, { ...remoteMetrics, purpose: "final_generation" });
   addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
   if (!generated.ok) return jsonResponse({ error: "OpenAI request failed", status: generated.status }, 502);
 
@@ -478,7 +478,7 @@ serve(async (req: Request): Promise<Response> => {
     let synthesisFeedback: string[] = [];
     const validationDiagnostics: Record<string, unknown> = {};
     const generationStartedAt = performance.now();
-    let generated = await callOpenAIChat(OPENAI_API_KEY, messages, 600, 0.7, { ...remoteMetrics, purpose: "final_generation" });
+    let generated = await callOpenAIChat(OPENAI_API_KEY, messages, 100, 0.7, { ...remoteMetrics, purpose: "final_generation" });
     addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
 
     if (!generated.ok) {
@@ -559,7 +559,7 @@ serve(async (req: Request): Promise<Response> => {
       ];
 
       const retryGenerationStartedAt = performance.now();
-      generated = await callOpenAIChat(OPENAI_API_KEY, retryMessages, 600, 0.7, { ...remoteMetrics, purpose: "retry_generation" });
+      generated = await callOpenAIChat(OPENAI_API_KEY, retryMessages, 100, 0.7, { ...remoteMetrics, purpose: "retry_generation" });
       performanceTrace.stages.retryGenerationMs = Math.round((performance.now() - retryGenerationStartedAt) * 100) / 100;
 
       if (!generated.ok) {

@@ -86,6 +86,10 @@ export function buildSimpleSystemPrompt({
   }
   const temporalContext = temporalContextFor(userPrompt, recentConversation);
   if (temporalContext) parts.push("TEMPORAL CONTEXT:", temporalContext);
+  parts.push(
+    "REPLY STYLE:",
+    "Give the shortest useful answer. Prefer yes or no when that fully answers the question. Do not impose a fixed character limit. If the user explicitly asks for more detail or a longer answer, expand gradually based on the preceding question and reply.",
+  );
   parts.push("CURRENT USER MESSAGE:", userPrompt);
   const systemPrompt = parts.join("\n\n");
   return { systemPrompt, knowledgeChunks, estimatedTokens: estimateTokens(systemPrompt) };

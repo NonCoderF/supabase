@@ -19,7 +19,7 @@ export type RemoteCallMetrics = {
 export const callOpenAIChat = async (
   apiKey: string,
   messages: OpenAIMessage[],
-  maxTokens = 600,
+  maxTokens = 100,
   temperature = 0.7,
   metrics?: RemoteCallMetrics,
 ): Promise<OpenAIResult> => {
@@ -79,7 +79,7 @@ export const streamOpenAIChat = async (
     purpose: metrics?.purpose ?? "stream_generation",
     model: "gpt-4o-mini",
     inputChars: messages.reduce((sum, message) => sum + message.content.length, 0),
-    maxOutputTokens: 600,
+    maxOutputTokens: 100,
     startedAt: performance.now(),
   };
   metrics?.llmCalls?.push(call);
@@ -94,7 +94,7 @@ export const streamOpenAIChat = async (
     body: JSON.stringify({
       model: "gpt-4o-mini",
       messages,
-      max_tokens: 600,
+      max_tokens: 100,
       temperature: 0.7,
       stream: true,
     }),
