@@ -343,5 +343,38 @@ Common questions: If asked, clearly say it is a future-facing idea, not a shippe
     keywords: ["shockwave","status","future","vision","only.","not","launched","shipped","built","completed","product.","mission","explore","affordable","immersive","entertainment","home","audio","acoustic","engineering","room","planning","and","product","design.","problem","future-facing","idea","around","making","more","accessible.","architecture","defined","publicly","here.","technology","interest","planning.","decisions"],
     verified: true,
     priority: 70,
+  },
+  {
+    id: "projects-10",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "FindMyRecipe",
+    content: `## FindMyRecipe
+
+Status: Public Android application.
+
+Mission: Help users photograph ingredients and discover practical recipes they can make.
+
+Product flow: The Android app captures ingredient photos with CameraX, lets the user choose a cuisine, compresses the images locally, encodes them as Base64, and sends them to a Supabase Edge Function.
+
+Backend: The recipe backend is the \`cook\` Edge Function at \`supabase/functions/cook/index.ts\`, implemented with Deno and TypeScript. It validates the request, sends the images to OpenAI's Responses API using \`gpt-4.1-mini\` for structured ingredient recognition, generates cuisine-aware recipes, and returns structured JSON.
+
+Recipe enrichment: The backend searches Openverse for recipe images and caches successful results in Supabase through the \`recipe_image_cache\` table. It returns recipe details such as used, missing, and optional ingredients, preparation time, difficulty, servings, steps, and image-source links.
+
+Android technology: Kotlin, Jetpack Compose, Material 3, CameraX, Hilt, Retrofit, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil.
+
+Repository: https://github.com/NonCoderF/CookWare
+
+Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en
+
+Common questions:
+- What is FindMyRecipe? An Android app that turns ingredient photos into cuisine-aware recipe suggestions.
+- What backend does it use? A Supabase Edge Function named \`cook\`, not the \`nizam\` function.
+- What was technically challenging? Coordinating camera capture, image compression, Base64 transport, structured AI output, recipe validation, image search, and cache-backed enrichment across Android and a serverless backend.`,
+    topics: ["findmyrecipe", "find my recipe", "cookware", "recipe", "recipes", "ingredients", "camera", "android", "ai", "supabase", "cook", "edge function"],
+    keywords: ["findmyrecipe", "find my recipe", "cookware", "recipe", "recipes", "ingredients", "camera", "android", "ai", "supabase", "cook", "edge function", "openai", "openverse", "jetpack compose", "camerax", "retrofit"],
+    verified: true,
+    priority: 92,
   }
 ];

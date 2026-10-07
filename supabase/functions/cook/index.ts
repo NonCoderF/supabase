@@ -47,6 +47,8 @@ const SUPPORTED_MIME_TYPES = new Set([
 const IMAGE_SEARCH_CONCURRENCY = 4;
 const IMAGE_SEARCH_TIMEOUT_MS = 3500;
 const IMAGES_PER_RECIPE = 3;
+const VISION_REQUEST_TIMEOUT_MS = 30_000;
+const RECIPE_REQUEST_TIMEOUT_MS = 45_000;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -329,7 +331,9 @@ Return concise structured JSON only. Normalize obvious duplicates such as "Tomat
     })),
   ];
 
-  const response = await fetch("https://api.openai.com/v1/responses", {
+  const response = await fetchWithTimeout(
+    "https://api.openai.com/v1/responses",
+    {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -386,8 +390,10 @@ Return concise structured JSON only. Normalize obvious duplicates such as "Tomat
           },
         },
       },
-    }),
-  });
+      }),
+    },
+    VISION_REQUEST_TIMEOUT_MS,
+  );
 
   console.log("OpenAI HTTP status:", response.status);
   if (!response.ok) {
@@ -549,7 +555,9 @@ Use only photographed ingredients in usedIngredients. Put genuinely required und
 
 Normalize ingredient names and return JSON only.`;
 
-  const response = await fetch("https://api.openai.com/v1/responses", {
+  const response = await fetchWithTimeout(
+    "https://api.openai.com/v1/responses",
+    {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -587,8 +595,10 @@ Normalize ingredient names and return JSON only.`;
           },
         },
       },
-    }),
-  });
+      }),
+    },
+    RECIPE_REQUEST_TIMEOUT_MS,
+  );
 
   console.log("Recipe OpenAI HTTP status:", response.status);
   if (!response.ok) {

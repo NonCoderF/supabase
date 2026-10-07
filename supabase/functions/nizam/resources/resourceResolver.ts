@@ -16,6 +16,7 @@ export type ResourceCard = {
   title: string;
   subtitle?: string;
   url?: string;
+  playStoreUrl?: string;
 };
 
 type ResourceDefinition = ResourceCard & {
@@ -81,6 +82,18 @@ const RESOURCES: ResourceDefinition[] = [
       "developer journey",
       "android developer",
     ],
+  },
+  {
+    type: "project",
+    id: "findmyrecipe",
+    title: "FindMyRecipe",
+    subtitle: "Android ingredient-photo recipe discovery app with a Supabase AI backend",
+    url: "https://github.com/NonCoderF/CookWare",
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en",
+    memoryIds: ["project-findmyrecipe", "project-summary"],
+    relatedKnowledgeIds: ["projects-10", "project-findmyrecipe"],
+    semanticTopics: ["android", "recipes", "ingredient recognition", "camera", "openai", "supabase", "serverless backend"],
+    keywords: ["findmyrecipe", "find my recipe", "cookware", "recipe app", "ingredient photos", "recipe discovery", "cook edge function"],
   },
   {
     type: "project",

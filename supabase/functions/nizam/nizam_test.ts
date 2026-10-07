@@ -78,6 +78,7 @@ Deno.test("deployment artifact contains verified knowledge across core domains",
   assert(byId.get("experience-4")?.content.includes("Jetpack Compose"), "Compose experience is missing");
   assert(byId.get("experience-4")?.content.includes("MVP to MVVM"), "architecture migration experience is missing");
   assert(byId.get("skills-1")?.content.includes("API integration"), "integration skills memory is missing");
+  assert(byId.get("projects-10")?.content.includes("FindMyRecipe"), "FindMyRecipe project memory is missing");
 
   const diagnostics = getKnowledgeDiagnostics();
   assertEquals(diagnostics.source, "TYPESCRIPT_STATIC_IMPORT");
@@ -267,6 +268,15 @@ Deno.test("resolves structured resource cards from memories", () => {
   assertEquals(
     resolveResources("What did you do at Vantage Circle?", memoryRetriever.retrieve("What did you do at Vantage Circle?"))[0]?.id,
     "vantage-circle",
+  );
+  const findMyRecipe = resolveResources(
+    "Tell me about FindMyRecipe",
+    memoryRetriever.retrieve("Tell me about FindMyRecipe"),
+  )[0];
+  assertEquals(findMyRecipe?.id, "findmyrecipe");
+  assertEquals(
+    findMyRecipe?.playStoreUrl,
+    "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en",
   );
   assertEquals(
     resolveResources("What did you study?", [], true)[0]?.type,

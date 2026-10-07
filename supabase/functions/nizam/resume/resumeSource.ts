@@ -56,6 +56,13 @@ export const RESUME_JSON: ParsedResume = {
   ],
   projects: [
     {
+      id: "findmyrecipe",
+      name: "FindMyRecipe",
+      url: "https://github.com/NonCoderF/CookWare",
+      summary:
+        "Android recipe-discovery app that uses ingredient photos, cuisine selection, Supabase Edge Functions, OpenAI structured analysis, recipe generation, and Openverse image enrichment.",
+    },
+    {
       id: "archguard",
       name: "ArchGuard",
       favorite: true,

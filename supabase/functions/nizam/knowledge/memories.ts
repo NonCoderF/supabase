@@ -230,8 +230,17 @@ export const MEMORIES: Memory[] = [
     keywords: ["project", "projects", "portfolio", "apps", "open source"],
     phrases: ["your projects", "what projects have you built", "show me your projects"],
     content:
-      "My public project work includes ArchGuard, SonicBridge, Tapori AI, Biometric SDK, Orhan, Sally Launcher, and Shockwave as a future-facing idea. ArchGuard is my favorite project.",
+      "My public project work includes FindMyRecipe, ArchGuard, SonicBridge, Tapori AI, Biometric SDK, Orhan, Sally Launcher, and Shockwave as a future-facing idea. ArchGuard is my favorite project.",
     priority: 86,
+  },
+  {
+    id: "project-findmyrecipe",
+    category: "project",
+    keywords: ["findmyrecipe", "find my recipe", "cookware", "recipe app", "ingredient photos", "recipe discovery"],
+    phrases: ["tell me about findmyrecipe", "what is findmyrecipe", "what is find my recipe", "how does findmyrecipe work"],
+    content:
+      "FindMyRecipe is my public Android recipe-discovery app. Users photograph ingredients with CameraX, choose a cuisine, and send compressed Base64 images through Retrofit to the Supabase `cook` Edge Function. The Deno and TypeScript backend uses OpenAI's `gpt-4.1-mini` for structured ingredient recognition and recipe generation, enriches recipes with Openverse images, and caches image results in Supabase. The Android client uses Kotlin, Jetpack Compose, Hilt, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil. Repository: https://github.com/NonCoderF/CookWare. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en.",
+    priority: 92,
   },
   {
     id: "project-archguard",
