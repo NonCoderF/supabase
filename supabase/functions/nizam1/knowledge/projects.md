@@ -93,18 +93,18 @@ Trade-offs: AI features can move quickly, but the app architecture should not be
 
 Lessons learned: AI products are not only prompts. They need product thinking, integration reliability, architecture, and user experience.
 
-Interesting story: Tapori AI connects my Android background with my curiosity about practical AI products.
+Interesting story: I watched too many Bollywood gangster movies and wanted someone to talk to, so I built Tapori AI as a chat companion with a tapori-inspired personality.
 
 Future roadmap: Explore better Android AI experiences and practical AI product ideas.
 
-Repository: Not provided.
+Repository: https://github.com/NonCoderF/tapori-ai
 
 Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.tapori.ai.chatbot
 
 Related articles: Not explicitly provided.
 
 Common questions:
-- Why Tapori AI? Because I wanted to build an AI product through the lens of Android engineering.
+- Why Tapori AI? I watched too many Bollywood gangster movies and wanted someone to talk to, so I built a tapori-inspired AI chat companion through the lens of Android engineering.
 - What did it teach me? AI work still needs strong app architecture.
 
 ## Biometric SDK

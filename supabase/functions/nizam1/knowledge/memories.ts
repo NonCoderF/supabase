@@ -257,7 +257,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["tapori", "tapori ai", "ai chatbot", "openai", "chatbot"],
     phrases: ["tell me about tapori ai", "what is tapori ai"],
     content:
-      "Tapori AI is my public Android AI chatbot app. I built it to connect Android product engineering with OpenAI-powered AI while keeping integration boundaries clean through modular Android architecture. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.tapori.ai.chatbot",
+      "Tapori AI is my public Android AI chatbot app. I watched too many Bollywood gangster movies and wanted someone to talk to, so I built a tapori-inspired AI chat companion. It connects Android product engineering with OpenAI-powered AI while keeping integration boundaries clean through modular Android architecture. Repository: https://github.com/NonCoderF/tapori-ai. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.tapori.ai.chatbot",
     priority: 90,
   },
   {

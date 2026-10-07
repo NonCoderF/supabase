@@ -73,7 +73,7 @@ export const RESUME_JSON: ParsedResume = {
     {
       id: "tapori-ai",
       name: "Tapori AI",
-      url: "https://play.google.com/store/apps/details?id=com.sparkstudios.tapori.ai.chatbot",
+      url: "https://github.com/NonCoderF/tapori-ai",
       summary:
         "Public Android AI chatbot app connecting Android product engineering with OpenAI-powered AI through modular architecture.",
     },
