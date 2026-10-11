@@ -79,11 +79,42 @@ Deno.test("deployment artifact contains verified knowledge across core domains",
   assert(byId.get("experience-4")?.content.includes("MVP to MVVM"), "architecture migration experience is missing");
   assert(byId.get("skills-1")?.content.includes("API integration"), "integration skills memory is missing");
   assert(byId.get("projects-10")?.content.includes("FindMyRecipe"), "FindMyRecipe project memory is missing");
+  assert(byId.get("projects-11")?.content.includes("FormFit"), "FormFit project memory is missing");
+  assert(byId.get("projects-12")?.content.includes("From Recipes to Repetitions"), "project relationship memory is missing");
 
   const diagnostics = getKnowledgeDiagnostics();
   assertEquals(diagnostics.source, "TYPESCRIPT_STATIC_IMPORT");
   assertEquals(diagnostics.recordCount, NIZAM_KNOWLEDGE.length);
   assert(Object.values(diagnostics.coreRecords).every((status) => status === "FOUND"), "runtime core record diagnostics failed");
+});
+
+Deno.test("retrieves both Android projects and their shared origin story", async () => {
+  const cases: Array<[string, string]> = [
+    ["What is FindMyRecipe?", "projects-10"],
+    ["Why did you build FindMyRecipe?", "projects-10"],
+    ["What inspired FormFit?", "projects-11"],
+    ["What is Record & Repeat?", "projects-11"],
+    ["How does FormFit detect exercises?", "projects-11"],
+    ["What technologies power FormFit?", "projects-11"],
+    ["How are FindMyRecipe and FormFit connected?", "projects-12"],
+    ["What is the From Recipes to Repetitions story?", "projects-12"],
+    ["What backend does FindMyRecipe use?", "projects-10"],
+  ];
+
+  for (const [question, expectedId] of cases) {
+    const chunks = await retrieveKnowledgeChunks(question);
+    assert(chunks.some((chunk) => chunk.id === expectedId), `${question} did not retrieve ${expectedId}`);
+  }
+});
+
+Deno.test("FormFit resource preserves public links and Record & Repeat status", async () => {
+  const chunks = await retrieveKnowledgeChunks("Tell me about FormFit");
+  const resources = resolveResources("Tell me about FormFit", [{ id: "project-formfit" }]);
+  const formFit = resources.find((resource) => resource.id === "formfit");
+  assert(formFit, "FormFit resource was not resolved");
+  assertEquals(formFit?.url, "https://github.com/NonCoderF/fitness");
+  assertEquals(formFit?.playStoreUrl, "https://play.google.com/store/apps/details?id=com.sparkstudios.formfit");
+  assert(chunks.some((chunk) => /not.*completed|concept|in-progress/i.test(chunk.content)), "Record & Repeat status guard is missing");
 });
 
 Deno.test("normalizes spelling, aliases, punctuation, and grammar variations", () => {

@@ -107,6 +107,18 @@ const RESOURCES: ResourceDefinition[] = [
   },
   {
     type: "project",
+    id: "formfit",
+    title: "FormFit",
+    subtitle: "Android fitness tracking with camera-based exercise recognition",
+    url: "https://github.com/NonCoderF/fitness",
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.sparkstudios.formfit",
+    memoryIds: ["project-formfit", "projects-recipes-to-repetitions"],
+    relatedKnowledgeIds: ["projects-11", "projects-recipes-to-repetitions", "project-formfit"],
+    semanticTopics: ["fitness", "exercise tracking", "pose detection", "tensorflow lite", "camera", "movement recognition", "repetition counting"],
+    keywords: ["formfit", "form fit", "fitness app", "push ups", "squats", "jumping jacks", "treadmill", "record and repeat", "exercise recognition"],
+  },
+  {
+    type: "project",
     id: "archguard",
     title: "ArchGuard",
     subtitle: "Kotlin Gradle plugin for executable architecture rules",

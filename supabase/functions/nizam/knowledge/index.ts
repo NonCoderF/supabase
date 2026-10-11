@@ -9,6 +9,8 @@ export const CORE_KNOWLEDGE_IDS = [
   "projects-2", // Adaptive Exercise Recognition
   "projects-3", // ArchGuard
   "projects-4", // SonicBridge / networking
+  "projects-11", // FormFit
+  "projects-12", // From Recipes to Repetitions
   "experience-4", // Vantage Circle / architecture, Compose and modularization
   "skills-1",
 ] as const;

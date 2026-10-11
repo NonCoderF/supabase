@@ -230,7 +230,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["project", "projects", "portfolio", "apps", "open source"],
     phrases: ["your projects", "what projects have you built", "show me your projects"],
     content:
-      "My public project work includes FindMyRecipe, ArchGuard, SonicBridge, Tapori AI, Biometric SDK, Orhan, Sally Launcher, and Shockwave as a future-facing idea. ArchGuard is my favorite project.",
+      "My public project work includes FindMyRecipe, FormFit, ArchGuard, SonicBridge, Tapori AI, Biometric SDK, Orhan, Sally Launcher, and Shockwave as a future-facing idea. ArchGuard is my favorite project.",
     priority: 86,
   },
   {
@@ -241,6 +241,24 @@ export const MEMORIES: Memory[] = [
     content:
       "FindMyRecipe is my public Android recipe-discovery app. Users photograph ingredients with CameraX, choose a cuisine, and send compressed Base64 images through Retrofit to the Supabase `cook` Edge Function. The Deno and TypeScript backend uses OpenAI's `gpt-4.1-mini` for structured ingredient recognition and recipe generation, enriches recipes with Openverse images, and caches image results in Supabase. The Android client uses Kotlin, Jetpack Compose, Hilt, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil. Repository: https://github.com/NonCoderF/CookWare. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en.",
     priority: 92,
+  },
+  {
+    id: "project-formfit",
+    category: "project",
+    keywords: ["formfit", "form fit", "fitness app", "exercise tracking", "push up", "pushup", "squat tracking", "jumping jack", "treadmill", "record repeat", "dance movement", "pose detection", "tensorflow lite", "ml kit", "camera exercise", "engineering challenges", "technical challenges", "architecture"],
+    phrases: ["tell me about formfit", "what is formfit", "what inspired formfit", "what is record and repeat", "how does formfit detect exercises", "formfit technologies"],
+    content:
+      "FormFit is my public Android fitness application. I built it after frustration with fitness apps putting useful features behind premium subscriptions. My love of dancing also inspired the Record & Repeat concept: practicing movements from videos playing on a TV with the device camera. The stated feature set includes push-up, squat, jumping-jack, and treadmill tracking. Its stated engineering stack is Kotlin, Jetpack Compose, MVVM, Clean Architecture, CameraX, ML Kit Pose Detection, TensorFlow Lite, body-landmark analysis, movement recognition, repetition counting, and on-device inference. Record & Repeat must be described as a concept or in-progress capability, not as completed functionality without verified implementation evidence. Repository: https://github.com/NonCoderF/fitness. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.formfit.",
+    priority: 92,
+  },
+  {
+    id: "projects-recipes-to-repetitions",
+    category: "project",
+    keywords: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe formfit", "findmyrecipe and formfit", "project relationship", "connected", "build what you wish existed", "eat exercise", "cooking fitness"],
+    phrases: ["how are findmyrecipe and formfit connected", "relationship between findmyrecipe and formfit", "from recipes to repetitions", "what do these projects have in common"],
+    content:
+      "From Recipes to Repetitions is the relationship between FindMyRecipe and FormFit. Both were inspired by everyday experiences and follow the philosophy, 'Build what you wish existed.' FindMyRecipe came from my mother's question about what to cook; FormFit came from subscription frustration and my interest in dancing. The humorous loop is: decide what to eat, enjoy the meal, then want to exercise. The apps remain separate Android projects with separate purposes.",
+    priority: 94,
   },
   {
     id: "project-archguard",

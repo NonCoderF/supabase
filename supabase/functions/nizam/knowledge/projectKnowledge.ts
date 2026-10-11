@@ -354,6 +354,8 @@ Common questions: If asked, clearly say it is a future-facing idea, not a shippe
 
 Status: Public Android application.
 
+Origin story: Almost every day, my mother asked, "What should I cook today?" My usual answer was, "Anything you wish!" Even when plenty of vegetables were available, deciding what to cook was difficult. Sometimes I would finish a meal, open the refrigerator, and realize we could have cooked something else. That everyday problem inspired FindMyRecipe.
+
 Mission: Help users photograph ingredients and discover practical recipes they can make.
 
 Product flow: The Android app captures ingredient photos with CameraX, lets the user choose a cuisine, compresses the images locally, encodes them as Base64, and sends them to a Supabase Edge Function.
@@ -376,5 +378,52 @@ Common questions:
     keywords: ["findmyrecipe", "find my recipe", "cookware", "recipe", "recipes", "ingredients", "camera", "android", "ai", "supabase", "cook", "edge function", "openai", "openverse", "jetpack compose", "camerax", "retrofit"],
     verified: true,
     priority: 92,
+  },
+  {
+    id: "projects-11",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "FormFit",
+    content: `## FormFit
+
+Status: Public Android fitness application.
+
+Origin story: After building FindMyRecipe, I wanted to exercise and burn calories, but many fitness apps put useful capabilities behind premium subscriptions. As an Android developer, I decided to build my own application. I am also a bedroom dancer who enjoys watching dance videos on television and copying the movements; that interest inspired the Record & Repeat concept.
+
+Features: Push-up tracking, squat tracking, jumping-jack tracking, treadmill running, and Record & Repeat. Record & Repeat is a movement-practice concept for capturing reference movements from a video playing on a TV, analyzing human poses, and practicing with the device camera. Do not describe that concept as a completed or shipped capability unless a verified implementation record is added.
+
+Android architecture: Kotlin, Jetpack Compose, MVVM, Clean Architecture, CameraX, ML Kit Pose Detection, TensorFlow Lite, body-landmark analysis, movement recognition, repetition counting, and on-device inference. These details describe the project's stated engineering direction; the Record & Repeat capability remains explicitly unverified as a completed feature.
+
+Engineering focus: Camera input is converted into body landmarks, movement is recognized from those landmarks, and repetitions are counted locally. The important boundary is between pose/landmark input, exercise recognition, and repetition counting; general exercise-recognition experience should not be presented as proof that every FormFit feature is shipped.
+
+Repository: https://github.com/NonCoderF/fitness
+
+Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.formfit
+
+Common questions:
+- What inspired FormFit? Frustration with fitness subscriptions and my interest in dancing.
+- What is Record & Repeat? A movement-practice concept inspired by copying dance videos from a TV; its completion status is not verified here.
+- How does FormFit detect exercises? Through camera-based body-landmark analysis, movement recognition, repetition counting, and on-device inference as described by the project brief.`,
+    topics: ["formfit", "form fit", "fitness", "exercise", "workout", "push ups", "pushups", "squats", "jumping jacks", "treadmill", "record and repeat", "dance", "camera", "pose", "ml kit", "tensorflow lite", "on device", "engineering challenges"],
+    keywords: ["formfit", "form fit", "fitness app", "exercise tracking", "push-up tracking", "pushup tracking", "squat tracking", "jumping jack tracking", "treadmill running", "record & repeat", "record and repeat", "dance movement", "kotlin", "jetpack compose", "mvvm", "clean architecture", "camerax", "ml kit pose detection", "tensorflow lite", "body landmarks", "movement recognition", "repetition counting", "on-device inference", "subscription frustration", "engineering challenges", "technical challenges", "architecture"],
+    verified: true,
+    priority: 92,
+  },
+  {
+    id: "projects-12",
+    source: "typescript:projects",
+    category: "projects",
+    type: "experience",
+    title: "From Recipes to Repetitions",
+    content: `## From Recipes to Repetitions
+
+FindMyRecipe and FormFit are connected by the same everyday-product philosophy: build what you wish existed. FindMyRecipe began with my mother's recurring question about what to cook. FormFit followed when I wanted accessible exercise features without premium subscription barriers, with an additional spark from my love of dancing.
+
+The humorous life loop is: FindMyRecipe helps decide what to eat, I enjoy the meal, then I want to exercise, so I use FormFit. One project turns available ingredients into a meal; the other turns movement into practice and repetitions. They are separate Android applications, not one shared codebase or backend.` ,
+    topics: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe and formfit", "project relationship", "everyday experiences", "build what you wish existed", "food and fitness", "cooking and exercise"],
+    keywords: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe formfit", "findmyrecipe and formfit", "find my recipe form fit", "relationship between projects", "connected projects", "connected", "build what you wish existed", "mother cooking question", "fitness subscriptions", "bedroom dancer", "eat and exercise"],
+    verified: true,
+    priority: 94,
   }
 ];
