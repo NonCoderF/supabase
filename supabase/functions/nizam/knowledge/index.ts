@@ -11,6 +11,7 @@ export const CORE_KNOWLEDGE_IDS = [
   "projects-4", // SonicBridge / networking
   "projects-11", // FormFit
   "projects-12", // From Recipes to Repetitions
+  "projects-13", // Project Development Timeline
   "experience-4", // Vantage Circle / architecture, Compose and modularization
   "skills-1",
 ] as const;

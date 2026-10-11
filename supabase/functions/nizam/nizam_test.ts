@@ -107,6 +107,21 @@ Deno.test("retrieves both Android projects and their shared origin story", async
   }
 });
 
+Deno.test("retrieves the approximate project development timeline", async () => {
+  const cases: Array<[string, string]> = [
+    ["When was Tapori AI developed?", "projects-13"],
+    ["Which project did you build in 2025?", "projects-13"],
+    ["When did you develop FindMyRecipe?", "projects-13"],
+    ["Did FormFit come before or after FindMyRecipe?", "projects-13"],
+    ["What is the chronological order of your AI projects?", "projects-13"],
+  ];
+
+  for (const [question, expectedId] of cases) {
+    const chunks = await retrieveKnowledgeChunks(question);
+    assert(chunks.some((chunk) => chunk.id === expectedId), `${question} did not retrieve ${expectedId}`);
+  }
+});
+
 Deno.test("FormFit resource preserves public links and Record & Repeat status", async () => {
   const chunks = await retrieveKnowledgeChunks("Tell me about FormFit");
   const resources = resolveResources("Tell me about FormFit", [{ id: "project-formfit" }]);

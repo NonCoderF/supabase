@@ -146,13 +146,15 @@ Common questions:
 
 Status: Public Android app.
 
+Development period: 2025 (approximate; this is a development period, not a precise launch date).
+
 Mission: Build an Android AI chatbot.
 
 Problem: I wanted to connect Android product engineering with OpenAI-powered AI.
 
 Architecture: Modular Android approach with clear integration boundaries.
 
-Technology: Android, Kotlin, OpenAI, modular architecture.
+Technology: Android, Kotlin, Jetpack Compose, Firebase, Supabase Edge Functions, AI integration, Razorpay, OpenAI, and modular Android architecture.
 
 Engineering decisions: Keep AI integration behind maintainable boundaries so the app remains understandable as the product grows.
 
@@ -354,6 +356,8 @@ Common questions: If asked, clearly say it is a future-facing idea, not a shippe
 
 Status: Public Android application.
 
+Development period: Mid 2026 (approximate; this is a development period, not a precise launch date).
+
 Origin story: Almost every day, my mother asked, "What should I cook today?" My usual answer was, "Anything you wish!" Even when plenty of vegetables were available, deciding what to cook was difficult. Sometimes I would finish a meal, open the refrigerator, and realize we could have cooked something else. That everyday problem inspired FindMyRecipe.
 
 Mission: Help users photograph ingredients and discover practical recipes they can make.
@@ -364,7 +368,7 @@ Backend: The recipe backend is the \`cook\` Edge Function at \`supabase/function
 
 Recipe enrichment: The backend searches Openverse for recipe images and caches successful results in Supabase through the \`recipe_image_cache\` table. It returns recipe details such as used, missing, and optional ingredients, preparation time, difficulty, servings, steps, and image-source links.
 
-Android technology: Kotlin, Jetpack Compose, Material 3, CameraX, Hilt, Retrofit, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil.
+Android technology: Kotlin, Jetpack Compose, Hilt, Retrofit, CameraX, AI Vision, Material 3, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil.
 
 Repository: https://github.com/NonCoderF/CookWare
 
@@ -388,6 +392,8 @@ Common questions:
     content: `## FormFit
 
 Status: Public Android fitness application.
+
+Development period: Autumn 2026, after FindMyRecipe (approximate; this is a development period, not a precise launch date).
 
 Origin story: After building FindMyRecipe, I wanted to exercise and burn calories, but many fitness apps put useful capabilities behind premium subscriptions. As an Android developer, I decided to build my own application. I am also a bedroom dancer who enjoys watching dance videos on television and copying the movements; that interest inspired the Record & Repeat concept.
 
@@ -425,5 +431,27 @@ The humorous life loop is: FindMyRecipe helps decide what to eat, I enjoy the me
     keywords: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe formfit", "findmyrecipe and formfit", "find my recipe form fit", "relationship between projects", "connected projects", "connected", "build what you wish existed", "mother cooking question", "fitness subscriptions", "bedroom dancer", "eat and exercise"],
     verified: true,
     priority: 94,
+  },
+  {
+    id: "projects-13",
+    source: "typescript:projects",
+    category: "projects",
+    type: "experience",
+    title: "Project Development Timeline",
+    content: `## Project Development Timeline
+
+The approximate development chronology is: Tapori AI in 2025, FindMyRecipe in mid 2026, then FormFit in autumn 2026. FormFit came after FindMyRecipe. These are development periods, not precise start, completion, or launch dates.
+
+This progression reflects an evolution from conversational AI, to AI-powered recipe discovery using ingredient vision, to computer-vision-based fitness tracking. The projects remain separate Android applications.
+
+Common questions:
+- Which project did I build in 2025? Tapori AI.
+- When was FindMyRecipe developed? Mid 2026.
+- When was FormFit developed? Autumn 2026, after FindMyRecipe.
+- What is the chronological order? Tapori AI, then FindMyRecipe, then FormFit.`,
+    topics: ["project development timeline", "chronology", "timeline", "tapori ai", "findmyrecipe", "formfit", "ai projects", "development order"],
+    keywords: ["project development timeline", "chronology", "chronological order", "timeline", "2025", "mid 2026", "autumn 2026", "tapori ai", "findmyrecipe", "formfit", "before", "after", "developed", "development period", "ai projects"],
+    verified: true,
+    priority: 96,
   }
 ];

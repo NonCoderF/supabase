@@ -239,7 +239,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["findmyrecipe", "find my recipe", "cookware", "recipe app", "ingredient photos", "recipe discovery"],
     phrases: ["tell me about findmyrecipe", "what is findmyrecipe", "what is find my recipe", "how does findmyrecipe work"],
     content:
-      "FindMyRecipe is my public Android recipe-discovery app. Users photograph ingredients with CameraX, choose a cuisine, and send compressed Base64 images through Retrofit to the Supabase `cook` Edge Function. The Deno and TypeScript backend uses OpenAI's `gpt-4.1-mini` for structured ingredient recognition and recipe generation, enriches recipes with Openverse images, and caches image results in Supabase. The Android client uses Kotlin, Jetpack Compose, Hilt, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil. Repository: https://github.com/NonCoderF/CookWare. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en.",
+      "FindMyRecipe was developed in mid 2026 (an approximate development period, not a precise launch date). It is my public Android recipe-discovery app. Users photograph ingredients with CameraX, choose a cuisine, and send compressed Base64 images through Retrofit to the Supabase `cook` Edge Function. The Deno and TypeScript backend uses OpenAI's `gpt-4.1-mini` for structured ingredient recognition and recipe generation, enriches recipes with Openverse images, and caches image results in Supabase. The Android client uses Kotlin, Jetpack Compose, Hilt, AI Vision, Gson, OkHttp, Kotlin Coroutines, StateFlow, and Coil. Repository: https://github.com/NonCoderF/CookWare. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en.",
     priority: 92,
   },
   {
@@ -248,7 +248,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["formfit", "form fit", "fitness app", "exercise tracking", "push up", "pushup", "squat tracking", "jumping jack", "treadmill", "record repeat", "dance movement", "pose detection", "tensorflow lite", "ml kit", "camera exercise", "engineering challenges", "technical challenges", "architecture"],
     phrases: ["tell me about formfit", "what is formfit", "what inspired formfit", "what is record and repeat", "how does formfit detect exercises", "formfit technologies"],
     content:
-      "FormFit is my public Android fitness application. I built it after frustration with fitness apps putting useful features behind premium subscriptions. My love of dancing also inspired the Record & Repeat concept: practicing movements from videos playing on a TV with the device camera. The stated feature set includes push-up, squat, jumping-jack, and treadmill tracking. Its stated engineering stack is Kotlin, Jetpack Compose, MVVM, Clean Architecture, CameraX, ML Kit Pose Detection, TensorFlow Lite, body-landmark analysis, movement recognition, repetition counting, and on-device inference. Record & Repeat must be described as a concept or in-progress capability, not as completed functionality without verified implementation evidence. Repository: https://github.com/NonCoderF/fitness. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.formfit.",
+      "FormFit was developed in autumn 2026, after FindMyRecipe (an approximate development period, not a precise launch date). It is my public Android fitness application. I built it after frustration with fitness apps putting useful features behind premium subscriptions. My love of dancing also inspired the Record & Repeat concept: practicing movements from videos playing on a TV with the device camera. The stated feature set includes push-up, squat, jumping-jack, and treadmill tracking. Its stated engineering stack is Kotlin, Jetpack Compose, MVVM, Clean Architecture, CameraX, ML Kit Pose Detection, TensorFlow Lite, body-landmark analysis, movement recognition, repetition counting, and on-device inference. Record & Repeat must be described as a concept or in-progress capability, not as completed functionality without verified implementation evidence. Repository: https://github.com/NonCoderF/fitness. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.formfit.",
     priority: 92,
   },
   {
@@ -284,8 +284,17 @@ export const MEMORIES: Memory[] = [
     keywords: ["tapori", "tapori ai", "ai chatbot", "openai", "chatbot"],
     phrases: ["tell me about tapori ai", "what is tapori ai"],
     content:
-      "Tapori AI is my public Android AI chatbot app. I watched too many Bollywood gangster movies and wanted someone to talk to, so I built a tapori-inspired AI chat companion. It connects Android product engineering with OpenAI-powered AI while keeping integration boundaries clean through modular Android architecture. Repository: https://github.com/NonCoderF/tapori-ai. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.tapori.ai.chatbot",
+      "Tapori AI was developed in 2025 (an approximate development year, not a precise launch date). It is my public Android AI chatbot app. I watched too many Bollywood gangster movies and wanted someone to talk to, so I built a tapori-inspired AI chat companion. Its technologies include Kotlin, Jetpack Compose, Firebase, Supabase Edge Functions, AI integration, and Razorpay. It connects Android product engineering with OpenAI-powered AI while keeping integration boundaries clean through modular Android architecture. Repository: https://github.com/NonCoderF/tapori-ai. Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.tapori.ai.chatbot",
     priority: 90,
+  },
+  {
+    id: "project-development-timeline",
+    category: "project",
+    keywords: ["project timeline", "development timeline", "chronology", "chronological order", "2025", "mid 2026", "autumn 2026", "tapori ai", "findmyrecipe", "formfit", "before", "after", "ai projects"],
+    phrases: ["when was tapori ai developed", "which project did you build in 2025", "when did you develop findmyrecipe", "did formfit come before or after findmyrecipe", "what is the chronological order of your ai projects"],
+    content:
+      "My approximate project development timeline is: Tapori AI in 2025, FindMyRecipe in mid 2026, and FormFit in autumn 2026. FormFit came after FindMyRecipe. These are development periods, not precise start, completion, or launch dates. The progression moved from conversational AI to AI-powered recipe discovery and then computer-vision-based fitness tracking.",
+    priority: 96,
   },
   {
     id: "project-biometric-sdk",
