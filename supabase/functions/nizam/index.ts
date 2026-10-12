@@ -80,6 +80,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   performanceTrace.stages.embeddingMs = 0;
   performanceTrace.stages.keywordSearchMs = performanceTrace.stages.retrievalMs;
   logPipelineDebug(requestId, "raw_retrieval_results", { query: retrieval.query, strategy: retrieval.strategy, results: retrieval.diagnostics });
+  logPipelineDebug(requestId, "router", { resolvedProjects: retrieval.projects, detectedIntent: retrieval.intent });
 
   const promptStartedAt = performance.now();
   const builtPrompt = buildSimpleSystemPrompt({ userPrompt: prompt, recentConversation: history, knowledgeChunks: retrieval.chunks });
@@ -88,6 +89,9 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
     historyMessages: history.length,
     retrievedIds: retrieval.chunks.map((chunk) => chunk.id),
     estimatedTokens: builtPrompt.estimatedTokens,
+    contextSizeChars: builtPrompt.systemPrompt.length,
+    resolvedProjects: retrieval.projects.map((project) => project.name),
+    detectedIntent: retrieval.intent,
   });
 
   const messages: OpenAIMessage[] = [
@@ -156,7 +160,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   }
 
   const generationStartedAt = performance.now();
-  const generated = await callOpenAIChat(OPENAI_API_KEY, messages, 100, 0.7, { ...remoteMetrics, purpose: "final_generation" });
+  const generated = await callOpenAIChat(OPENAI_API_KEY, messages, 220, 0.7, { ...remoteMetrics, purpose: "final_generation" });
   addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
   if (!generated.ok) return jsonResponse({ error: "OpenAI request failed", status: generated.status }, 502);
 
@@ -180,7 +184,18 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
 
 // @ts-ignore
 serve(async (req: Request): Promise<Response> => {
-  return handleSimpleGeneration(req);
+  const requestId = req.headers.get("x-digital-nizam-client-request-id") || createPipelineRequestId();
+  try {
+    return await handleSimpleGeneration(req);
+  } catch (error) {
+    console.error(JSON.stringify({
+      type: "digital_nizam_error",
+      requestId,
+      errorCategory: "unhandled_request_error",
+      error: error instanceof Error ? error.message : "unknown error",
+    }));
+    return jsonResponse({ error: "Digital Me request failed", requestId }, 500);
+  }
 });
 
 /* Legacy multi-stage handler retained temporarily for regression reference; production returns above.

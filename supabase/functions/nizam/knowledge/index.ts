@@ -12,6 +12,7 @@ export const CORE_KNOWLEDGE_IDS = [
   "projects-11", // FormFit
   "projects-12", // From Recipes to Repetitions
   "projects-13", // Project Development Timeline
+  "projects-14", // Digital Me
   "experience-4", // Vantage Circle / architecture, Compose and modularization
   "skills-1",
 ] as const;

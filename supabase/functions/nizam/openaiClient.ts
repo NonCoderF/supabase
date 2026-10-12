@@ -79,7 +79,7 @@ export const streamOpenAIChat = async (
     purpose: metrics?.purpose ?? "stream_generation",
     model: "gpt-4o-mini",
     inputChars: messages.reduce((sum, message) => sum + message.content.length, 0),
-    maxOutputTokens: 100,
+    maxOutputTokens: 220,
     startedAt: performance.now(),
   };
   metrics?.llmCalls?.push(call);
@@ -94,7 +94,7 @@ export const streamOpenAIChat = async (
     body: JSON.stringify({
       model: "gpt-4o-mini",
       messages,
-      max_tokens: 100,
+      max_tokens: 220,
       temperature: 0.7,
       stream: true,
     }),

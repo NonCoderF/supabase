@@ -453,5 +453,30 @@ Common questions:
     keywords: ["project development timeline", "chronology", "chronological order", "timeline", "2025", "mid 2026", "autumn 2026", "tapori ai", "findmyrecipe", "formfit", "before", "after", "developed", "development period", "ai projects"],
     verified: true,
     priority: 96,
-  }
+  },
+  {
+    id: "projects-14",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "Digital Me",
+    content: `## Digital Me
+
+Status: Active portfolio assistant backend.
+
+Architecture: Portfolio chat UI sends a prompt and conversation history to the Supabase Edge Function named \`nizam\`. The function normalizes and retrieves relevant verified TypeScript knowledge records with deterministic local keyword/entity matching, builds a grounded system prompt, calls OpenAI's Chat Completions API with \`gpt-4o-mini\`, and returns a JSON response or an SSE stream with optional project resources.
+
+Technology: TypeScript, Deno, Supabase Edge Functions, local static knowledge records, deterministic project-alias and intent retrieval, OpenAI Chat Completions API, and JSON/SSE response formatting.
+
+Important boundary: This implementation does not use a vector database or embeddings on the active request path. The knowledge source is versioned static project and professional knowledge in this function. Requests may include recent conversation so follow-up references can be resolved by the model and retrieval context.
+
+Repository: Not provided.
+Common questions:
+- What powers Digital Me? A Supabase Edge Function, local verified knowledge retrieval, a grounded prompt, and OpenAI generation.
+- Does it use a vector database? Not on the active path documented here.` ,
+    topics: ["digital me", "digital nizam", "portfolio assistant", "supabase", "edge function", "retrieval", "openai", "chat completions", "deno", "typescript"],
+    keywords: ["digital me", "digital nizam", "portfolio assistant", "nizam", "supabase edge function", "local retrieval", "keyword retrieval", "project aliases", "intent", "openai", "gpt-4o-mini", "typescript", "deno", "sse"],
+    verified: true,
+    priority: 94,
+  },
 ];

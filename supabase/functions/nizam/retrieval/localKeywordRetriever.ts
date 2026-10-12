@@ -1,4 +1,5 @@
-import { retrieveKnowledgeChunks, type KnowledgeChunk } from "../knowledge/fileIndex.ts";
+import { buildKnowledgeIndex, retrieveKnowledgeChunks, type KnowledgeChunk } from "../knowledge/fileIndex.ts";
+import { detectKnowledgeIntent, projectRecordIds, resolveProjects, type ProjectResolution } from "./projectResolver.ts";
 
 const MAX_RESULTS = 8;
 
@@ -7,6 +8,8 @@ export type LocalRetrievalResult = {
   strategy: "local_keyword" | "none";
   query: string;
   diagnostics: Array<{ id: string; title?: string; score: number; contentPreview: string }>;
+  projects: ProjectResolution[];
+  intent: string;
 };
 
 export const retrieveLocalKeywordKnowledge = async (
@@ -14,11 +17,23 @@ export const retrieveLocalKeywordKnowledge = async (
   recentConversation: string[] = [],
 ): Promise<LocalRetrievalResult> => {
   const query = [userPrompt, ...recentConversation].filter(Boolean).join("\n");
-  const chunks = await retrieveKnowledgeChunks(query, [], MAX_RESULTS);
+  const currentProjects = resolveProjects(userPrompt);
+  const projects = currentProjects.length ? currentProjects : resolveProjects(query);
+  const intent = detectKnowledgeIntent(userPrompt);
+  const broad = await retrieveKnowledgeChunks(query, [], MAX_RESULTS + projects.length);
+  const explicitIds: Set<string> = new Set(projects.map((project) => project.id));
+  const allKnowledge = projects.length ? await buildKnowledgeIndex() : [];
+  const projectChunks = allKnowledge.filter((chunk) => explicitIds.has(chunk.id));
+  const remaining = broad.filter((chunk) => !explicitIds.has(chunk.id));
+  const chunks = projects.length
+    ? [...projectChunks, ...remaining.filter((chunk) => !projectRecordIds.has(chunk.id))].slice(0, MAX_RESULTS)
+    : broad.slice(0, MAX_RESULTS);
   return {
     chunks,
     strategy: chunks.length ? "local_keyword" : "none",
     query,
+    projects,
+    intent,
     diagnostics: chunks.map((chunk, index) => ({
       id: chunk.id,
       title: chunk.title,

@@ -87,6 +87,10 @@ export function buildSimpleSystemPrompt({
   const temporalContext = temporalContextFor(userPrompt, recentConversation);
   if (temporalContext) parts.push("TEMPORAL CONTEXT:", temporalContext);
   parts.push(
+    "GROUNDING RULES:",
+    "Answer the current question first using the verified records above. Treat each project as separate. Distinguish verified implementation, stated engineering direction, in-progress work, and future concepts. Never invent a library, model, backend, architecture, timeline, or feature. If a requested detail is missing, say so briefly. Do not use a generic fallback when relevant verified knowledge is present. Include a repository or Play Store link only when relevant.",
+  );
+  parts.push(
     "REPLY STYLE:",
     "Give the shortest useful answer. Prefer yes or no when that fully answers the question. Do not impose a fixed character limit. If the user explicitly asks for more detail or a longer answer, expand gradually based on the preceding question and reply.",
   );
