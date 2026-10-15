@@ -22,7 +22,7 @@ export const getTemplateAnswer = (query: string): TemplateAnswer | null => {
   if (biography) {
     return {
       reply: biography.reply,
-      resources: [
+      resources: /\breact native\b/i.test(normalizeQuery(query)) ? [] : [
         {
           type: "biography",
           id: "career-transition",
@@ -43,6 +43,30 @@ export const getTemplateAnswer = (query: string): TemplateAnswer | null => {
         { type: "skills", id: "android", title: "Android Engineering" },
         { type: "skills", id: "architecture", title: "Architecture" },
       ],
+    };
+  }
+
+  if (/\b(why react native instead of flutter|react native or flutter|why did you choose react native|why react native over native android)\b/.test(normalized)) {
+    return {
+      reply: "I would not choose a framework by default. The decision depends on product requirements, target platforms, existing expertise, team capabilities, native integrations, maintenance cost, and the long-term diversity of the product. My React Native experience began in 2020 at Geekworkx, where I worked on CRM applications, while my main professional background became native Android. That made React Native a natural option to apply mobile engineering knowledge across a suitable application, and I used it hands-on in OCR and the React Native implementation of Tapori AI. React and React Native are related but not identical: React is the UI library model, while React Native renders through native platform primitives and adds mobile-specific constraints and integrations. Flutter can be a strong choice when Dart, its widget model, and its ecosystem fit the team and product better; native Android is often preferable when Android-only depth or direct platform control dominates.",
+      resources: [
+        { type: "project", id: "tapori-ai", title: "Tapori AI" },
+        { type: "experience", id: "geekworkx-technologies", title: "React Native CRM experience at Geekworkx" },
+      ],
+    };
+  }
+
+  if (/\b(why did you build ocr|why did you create ocr|why react native for ocr|why use react native for ocr)\b/.test(normalized)) {
+    return {
+      reply: "I identified a practical need for an application that could capture images and transform them into useful structured information through AI. React Native was a practical choice because I already had React exposure and extensive native Android experience. It let me work with a component-based UI, TypeScript, camera capabilities, asynchronous APIs, and AI-powered image analysis while building a real application.",
+      resources: [{ type: "project", id: "ocr", title: "OCR" }],
+    };
+  }
+
+  if (/\bhow does your ocr gallery work\b|\bocr.*(saved images|saved image|gallery|flatlist)\b/.test(normalized)) {
+    return {
+      reply: "The inspected OCR main branch does not implement a saved-image gallery, image-selection flow, or FlatList for saved images. Its verified flow is camera permission, image capture, a local captured-image hand-off, navigation to analysis, multipart upload, validated AI response, and loading/error/result states. A gallery or FlatList would be a proposed extension, not an existing OCR feature.",
+      resources: [{ type: "project", id: "ocr", title: "OCR" }],
     };
   }
 

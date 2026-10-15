@@ -191,12 +191,21 @@ const RESOURCES: ResourceDefinition[] = [
     keywords: ["vantage circle", "vc"],
   },
   {
+    type: "project",
+    id: "ocr",
+    title: "OCR",
+    subtitle: "React Native camera and AI image-analysis application",
+    url: "https://github.com/NonCoderF/Ocr",
+    relatedKnowledgeIds: ["rn-ocr-camera-flow", "rn-ocr-analysis-boundary", "rn-ocr-analysis-state", "rn-ocr-stack"],
+    keywords: ["ocr", "react native ocr", "camera image analysis", "ai image analysis"],
+  },
+  {
     type: "experience",
     id: "geekworkx-technologies",
-    title: "Geekworkx Technologies",
-    subtitle: "Android engineering growth before senior-level work",
+    title: "Geekworkx",
+    subtitle: "React Native CRM work in 2020 before native Android specialization",
     memoryIds: ["experience-geekworkx", "career-summary", "resume-experience"],
-    keywords: ["geekworkx", "geekworkx technologies"],
+    keywords: ["geekworkx", "react native crm", "react native at geekworkx", "2020"],
   },
   {
     type: "experience",
@@ -289,6 +298,9 @@ export const resolveRelevantResources = (
   topics: string[],
   memories: ResourceSource[],
 ): ResourceCard[] => {
+  const intentAware = resolveIntentAwareResources(query);
+  if (intentAware !== null) return intentAware;
+
   const semanticText = normalizeQuery([query, ...topics].join(" "));
   const memoryIds = new Set(memories.map((memory) => memory.id));
   const exactMatches = RESOURCES.filter((resource) =>
@@ -304,6 +316,47 @@ export const resolveRelevantResources = (
 
 const CONTEXTUAL_RESOURCE_FOLLOW_UP = /\b(there|that|same|future|timeline|capabilities|problems|issues|challenges|would you|do the same|next)\b/i;
 
+const REACT_NATIVE_BIOGRAPHY_QUESTION = /\b(?:when|where|why|how) did you (?:learn|start learning|choose|use) react native\b|\bwhich company did you use react native at\b|\bhow many years of (?:professional )?react native experience\b/i;
+const PERSONAL_HISTORY_QUESTION = /\b(?:what did you (?:work on|build)|what work did you do|which company)\b.*\b(?:geekworkx|react native)\b/i;
+const REACT_NATIVE_PROJECT_REQUEST = /\b(?:show|see|which|what did you build|what have you built)\b.*\breact native\b|\b(?:react native|flatlist|usecallback)\b.*\b(?:project|example|app|application)\b/i;
+const OCR_REQUEST = /\b(?:ocr|optical character recognition|image analysis|camera app)\b/i;
+const TAPORI_REQUEST = /\btapori(?: ai)?\b/i;
+
+const resourceById = (id: string): ResourceCard | undefined => {
+  const resource = RESOURCES.find((candidate) => candidate.id === id);
+  return resource ? stripInternalFields(resource) : undefined;
+};
+
+/**
+ * Resource cards are optional metadata, not a mirror of retrieved context.
+ * Personal React Native history is answered from knowledge but does not need a
+ * repository card. Project cards require an explicit project request or a
+ * named project, with OCR preferred for generic React Native implementation.
+ */
+const resolveIntentAwareResources = (query: string): ResourceCard[] | null => {
+  const normalized = normalizeQuery(query);
+  const asksForComparison = /\b(compare|comparison|versus|\bvs\b)\b/i.test(normalized) &&
+    /\b(?:ocr|tapori|react native)\b/i.test(normalized);
+
+  if (asksForComparison && OCR_REQUEST.test(normalized) && TAPORI_REQUEST.test(normalized)) {
+    return [resourceById("ocr"), resourceById("tapori-ai")].filter((resource): resource is ResourceCard => Boolean(resource));
+  }
+
+  if (TAPORI_REQUEST.test(normalized)) {
+    return resourceById("tapori-ai") ? [resourceById("tapori-ai")!] : [];
+  }
+
+  if ((REACT_NATIVE_BIOGRAPHY_QUESTION.test(normalized) || PERSONAL_HISTORY_QUESTION.test(normalized)) && !REACT_NATIVE_PROJECT_REQUEST.test(normalized)) {
+    return [];
+  }
+
+  if (OCR_REQUEST.test(normalized) || REACT_NATIVE_PROJECT_REQUEST.test(normalized)) {
+    return resourceById("ocr") ? [resourceById("ocr")!] : [];
+  }
+
+  return null;
+};
+
 /**
  * Select cards for this turn only. Recent conversation can establish the subject
  * for an obvious follow-up, but unrelated turns do not inherit the previous card.
@@ -313,6 +366,9 @@ export const resolveTurnResources = (
   recentConversation: string[],
   memories: ResourceSource[],
 ): ResourceCard[] => {
+  const intentAware = resolveIntentAwareResources(query);
+  if (intentAware !== null) return intentAware;
+
   const currentText = normalizeQuery(query);
   const directMatches = RESOURCES.filter((resource) =>
     resource.keywords.some((keyword) => currentText.includes(normalizeQuery(keyword)))

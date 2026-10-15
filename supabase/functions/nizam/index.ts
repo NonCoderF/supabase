@@ -123,6 +123,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
       async pull(controller) {
         const { done, value } = await reader.read();
         if (done) {
+          addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
           controller.enqueue(encoder.encode(`event: done\ndata: ${JSON.stringify({ resources })}\n\n`));
           controller.close();
           logPerformanceTrace(requestId, performanceTrace, {
@@ -130,6 +131,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
             promptTokenEstimate: builtPrompt.estimatedTokens,
             firstModelTokenRelativeMs: firstModelTokenAt === undefined ? null : Math.round((firstModelTokenAt - performanceTrace.startedAt) * 100) / 100,
             browserFirstRenderRelativeMs: firstClientWriteAt === undefined ? null : Math.round((firstClientWriteAt - performanceTrace.startedAt) * 100) / 100,
+            modelCompletionRelativeMs: Math.round((performance.now() - performanceTrace.startedAt) * 100) / 100,
             llmCallCount: performanceTrace.llmCalls.length,
             embeddingCallCount: performanceTrace.embeddingCalls.length,
           });

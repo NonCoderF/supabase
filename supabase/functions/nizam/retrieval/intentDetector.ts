@@ -61,7 +61,7 @@ export const detectIntent = (query: string): DetectedIntent => {
   const isBiography = isPersonalCodingJourneyQuery(query);
   const isEducation = /\b(qualification|qualifications|degree|education|study|studied|graduation|college|university|mechanical engineering)\b/.test(normalized) ||
     /\bacademic background\b/.test(normalized);
-  const isExperience = /\b(experience|company|companies|current job|worked|work at|vantage circle|geekworkx|kbg|tensorflow lite|tflite|squat detection|exercise recognition)\b/.test(normalized);
+  const isExperience = /\b(experience|company|companies|current job|worked|work at|vantage circle|geekwork|geekworkx|kbg|tensorflow lite|tflite|squat detection|exercise recognition)\b/.test(normalized);
   const isProjects = /\b(project|projects|favorite project|proud project|archguard|sonicbridge|tapori|biometric sdk|orhan|sally launcher|shockwave)\b/.test(normalized);
   const isSkills = /\b(skills|skill|tech stack|technologies)\b/.test(normalized) ||
     (hasPersonalFrame && /\b(kotlin|java|android sdk|compose|gradle|architecture|modularization|coroutines|flow)\b/.test(normalized));
@@ -137,6 +137,16 @@ export function isPersonalCodingJourneyQuery(query: string): boolean {
     /\btell me about your (coding|developer|career) journey\b/,
     /\btell me about your career transition\b/,
     /\bwhy did you leave mechanical engineering\b/,
+    /\bwhere did you learn react native\b/,
+    /\bhow did you learn react native\b/,
+    /\bwhat is your react native journey\b/,
+    /\bhow did you get into react native\b/,
+    /\bwhen did you start learning react\b/,
+    /\bwhen did you start learning react native\b/,
+    /\bhow many years of professional react native experience\b/,
+    /\bhow many years.*react native experience\b/,
+    /\bwhich company did you use react native at\b/,
+    /\bwhat did you (?:work on|build) at geekworkx\b/,
   ];
 
   return personalPatterns.some((pattern) => pattern.test(normalized));

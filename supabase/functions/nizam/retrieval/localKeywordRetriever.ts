@@ -1,7 +1,7 @@
 import { buildKnowledgeIndex, retrieveKnowledgeChunks, type KnowledgeChunk } from "../knowledge/fileIndex.ts";
 import { detectKnowledgeIntent, projectRecordIds, resolveProjects, type ProjectResolution } from "./projectResolver.ts";
 
-const MAX_RESULTS = 8;
+const MAX_RESULTS = 10;
 
 export type LocalRetrievalResult = {
   chunks: KnowledgeChunk[];

@@ -170,6 +170,10 @@ export const MEMORIES: Memory[] = [
       "how did you become a programmer",
       "how did you become a developer",
       "how did you become an android developer",
+      "where did you learn react native",
+      "how did you learn react native",
+      "what is your react native journey",
+      "how did you get into react native",
       "why did you leave mechanical engineering",
       "tell me about your coding journey",
       "tell me about your developer journey",
@@ -177,7 +181,7 @@ export const MEMORIES: Memory[] = [
       "tell me about your career journey",
     ],
     content:
-      "I studied Mechanical Engineering and did not come from a formal Computer Science background. I taught myself Java, Data Structures, Algorithms, and Kotlin before moving into Android development. Over time, I expanded into SDK development, Gradle plugins, architecture, modularization, AI applications, and developer tools. I have more than 6 years of Android engineering experience.",
+      "I studied Mechanical Engineering and did not come from a formal Computer Science background. I started learning and using React Native in 2020 while working at Geekworkx on CRM applications. After that, I concentrated primarily on native Android development while continuing to follow React Native developments in the background. More recently, I returned to practical React Native application development through my AI-powered OCR project; I also worked on the React Native implementation of Tapori AI. This is the start of my React Native experience, not four years of continuous full-time React Native employment. I also taught myself Java, Data Structures, Algorithms, and Kotlin before moving into Android development.",
   },
   {
     id: "biography-origin",
@@ -191,10 +195,10 @@ export const MEMORIES: Memory[] = [
   {
     id: "career-summary",
     category: "career",
-    keywords: ["career", "timeline", "work history", "companies", "kbg", "geekworkx", "vantage circle"],
+    keywords: ["career", "timeline", "work history", "companies", "kbg", "geekworkx", "react native crm", "react native", "2020", "vantage circle"],
     phrases: ["walk me through your career", "career journey", "professional background"],
     content:
-      "Professionally, I grew through early Android roles at KBG Software and Geekworkx Technologies before joining Vantage Circle. I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026. My journey moved from Android fundamentals into Kotlin, architecture modernization, Compose, Material3, modularization, performance work, SDKs, Gradle plugins, AI products, and developer tools.",
+      "I started learning and using React Native in 2020 at Geekworkx for CRM applications, then focused primarily on native Android development before joining Vantage Circle. I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026. Alongside that Android focus, I followed React Native developments in the background and later returned to hands-on React Native development through OCR and Tapori AI. This does not mean four years of continuous full-time React Native employment.",
     priority: 86,
   },
   {
@@ -209,10 +213,10 @@ export const MEMORIES: Memory[] = [
   {
     id: "experience-geekworkx",
     category: "experience",
-    keywords: ["geekworkx", "geekworkx technologies"],
-    phrases: ["geekworkx technologies", "what did you do at geekworkx"],
+    keywords: ["geekworkx", "react native crm", "react native applications", "2020"],
+    phrases: ["geekworkx", "what did you do at geekworkx"],
     content:
-      "Geekworkx Technologies was part of my Android engineering growth before senior-level work. I have not shared enough specific public detail to accurately describe projects, clients, metrics, or technologies from that role.",
+      "At Geekworkx, I started learning and using React Native in 2020 for CRM application development. This was practical React Native experience before my main professional focus became native Android development. I have not shared enough specific public detail to accurately describe the CRM products, clients, metrics, or architecture from that role.",
     priority: 80,
   },
   {

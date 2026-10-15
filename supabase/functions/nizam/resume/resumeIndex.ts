@@ -50,7 +50,7 @@ export const buildResumeIndex = (): ResumeSection[] => {
       id: "resume-experience",
       intent: "experience",
       title: "Experience",
-      keywords: ["experience", "company", "companies", "current job", "worked", "work", "vantage circle", "geekworkx", "kbg"],
+      keywords: ["experience", "company", "companies", "current job", "worked", "work", "vantage circle", "geekworkx", "react native crm", "kbg"],
       phrases: ["what companies have you worked at", "current job", "where have you worked"],
       content: resume.experience.map((experience) =>
         [
@@ -106,8 +106,8 @@ export const buildResumeIndex = (): ResumeSection[] => {
       id: "resume-career-story",
       intent: "careerStory",
       title: "Career Story",
-      keywords: ["coding", "programming", "self-taught", "career journey", "career transition", "android journey", "motivation", "why android"],
-      phrases: ["where did you learn coding", "how did you learn coding", "how did you learn programming", "tell me about your career journey", "what motivates you"],
+      keywords: ["coding", "programming", "self-taught", "career journey", "career transition", "android journey", "react", "react native", "geekworkx", "ocr", "tapori ai", "motivation", "why android"],
+      phrases: ["where did you learn coding", "how did you learn coding", "how did you learn programming", "where did you learn react native", "how did you learn react native", "tell me about your career journey", "what motivates you"],
       content: resume.careerStory,
       resources: [{ type: "biography", id: "career-transition" }],
       priority: 95,

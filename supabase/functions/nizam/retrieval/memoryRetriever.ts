@@ -59,7 +59,7 @@ const portfolioAnchors = [
   "tapori",
   "vantage circle",
   "kbg",
-  "geekworkx",
+  "geekwork",
   "biometric sdk",
   "orhan",
   "sally",

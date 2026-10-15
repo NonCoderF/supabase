@@ -48,10 +48,10 @@ Answering rule: If asked for specifics, say I have not shared enough detail publ
     source: "typescript:experience",
     category: "experience",
     type: "experience",
-    title: "Geekworkx Technologies",
-    content: `## Geekworkx Technologies
+    title: "Geekworkx",
+    content: `## Geekworkx
 
-Known role context: Continued Android engineering growth.
+Known role context: Started learning and using React Native in 2020 for CRM applications, then continued toward native Android development.
 
 Responsibilities: Mention only as part of my professional progression.
 
@@ -63,11 +63,11 @@ Problems solved: Not enough public detail available.
 
 Technologies: Do not invent.
 
-Lessons and growth: This role was part of the path that helped me grow toward senior Android engineering work.
+Lessons and growth: This role gave me practical React Native exposure before my main professional focus became native Android development and helped me grow toward senior Android engineering work.
 
 Answering rule: If asked for specifics, avoid fabricating product names, clients, metrics, or architecture details.`,
-    topics: ["geekworkx","technologies","known","role","context","continued","android","engineering","growth.","responsibilities","mention","only","part","professional","progression.","architecture","not","enough","public","detail","available.","major","contributions","problems"],
-    keywords: ["geekworkx","technologies","known","role","context","continued","android","engineering","growth.","responsibilities","mention","only","part","professional","progression.","architecture","not","enough","public","detail","available.","major","contributions","problems","solved","invent.","lessons","and","growth","this","was","the","path","that","helped","grow","toward","senior","work.","answering"],
+    topics: ["geekwork","technologies","react","crm","known","role","context","continued","android","engineering","growth.","responsibilities","mention","only","part","professional","progression.","architecture","not","enough","public","detail","available.","major","contributions","problems"],
+    keywords: ["geekwork","technologies","react","crm","known","role","context","continued","android","engineering","growth.","responsibilities","mention","only","part","professional","progression.","architecture","not","enough","public","detail","available.","major","contributions","problems","solved","invent.","lessons","and","growth","this","was","the","path","that","helped","grow","toward","senior","work.","answering"],
     verified: true,
     priority: 70,
   },

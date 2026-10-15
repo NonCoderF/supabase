@@ -4,6 +4,7 @@ import { professionalKnowledge } from "./professionalKnowledge.ts";
 import { projectKnowledge } from "./projectKnowledge.ts";
 import type { KnowledgeRecord } from "./types.ts";
 import { writingKnowledge } from "./writingKnowledge.ts";
+import { reactNativeKnowledge } from "./reactNativeKnowledge.ts";
 
 export const CORE_KNOWLEDGE_IDS = [
   "projects-2", // Adaptive Exercise Recognition
@@ -15,6 +16,8 @@ export const CORE_KNOWLEDGE_IDS = [
   "projects-14", // Digital Me
   "experience-4", // Vantage Circle / architecture, Compose and modularization
   "skills-1",
+  "rn-ocr-camera-flow",
+  "rn-tapori-architecture",
 ] as const;
 
 export const NIZAM_KNOWLEDGE: KnowledgeRecord[] = [
@@ -23,6 +26,7 @@ export const NIZAM_KNOWLEDGE: KnowledgeRecord[] = [
   ...projectKnowledge,
   ...writingKnowledge,
   ...personaKnowledge,
+  ...reactNativeKnowledge,
 ];
 
 validateKnowledge(NIZAM_KNOWLEDGE);

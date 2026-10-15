@@ -90,7 +90,13 @@ const handleRequest = async (req: Request): Promise<Response> => {
   } catch (error) {
     if (error instanceof RequestError) return failure(error.status, error.code, error.message);
     const providerError = error as VisionProviderError;
-    console.error("analyze-image: request failed", { requestId, kind: providerError.kind ?? "unexpected", status: providerError.status });
+    console.error("analyze-image: request failed", {
+      requestId,
+      kind: providerError.kind ?? "unexpected",
+      status: providerError.status,
+      message: providerError.message,
+      providerMessage: providerError.providerMessage,
+    });
     if (providerError.kind === "timeout") return failure(504, "AI_ANALYSIS_TIMEOUT", "Image analysis timed out.");
     if (providerError.kind === "empty" || providerError.kind === "invalid_json") return failure(502, "AI_ANALYSIS_INVALID_RESPONSE", "The AI returned an unusable analysis.");
     return failure(502, "AI_ANALYSIS_FAILED", "Unable to analyse image.");

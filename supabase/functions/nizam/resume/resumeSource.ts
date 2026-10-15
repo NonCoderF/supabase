@@ -44,9 +44,9 @@ export const RESUME_JSON: ParsedResume = {
       ],
     },
     {
-      company: "Geekworkx Technologies",
+      company: "Geekworkx",
       summary:
-        "Continued Android engineering growth before senior-level Android work. Public details are limited.",
+        "Worked with React Native on CRM applications in 2020, then continued professional growth toward native Android development. Public details about the CRM applications are limited.",
     },
     {
       company: "KBG Software",
@@ -161,7 +161,7 @@ export const RESUME_JSON: ParsedResume = {
     },
   ],
   careerStory:
-    "I studied Mechanical Engineering and did not come from a formal Computer Science background. I taught myself Java, Data Structures, Algorithms, and Kotlin before moving into Android development. Over time, I expanded into Android SDK development, Gradle plugin development, architecture and modularization, AI-powered applications, and developer tools. I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026.",
+    "I studied Mechanical Engineering and did not come from a formal Computer Science background. I started learning and using React Native in 2020 while working at Geekworkx on CRM applications. After that, I concentrated primarily on native Android development, while continuing to follow React Native developments in the background. More recently, I returned to practical React Native application development through my AI-powered OCR project; I also worked on the React Native implementation of Tapori AI. This is the start of my React Native experience, not four years of continuous full-time React Native employment. Over time, I expanded into Android SDK development, Gradle plugin development, architecture and modularization, AI-powered applications, and developer tools. I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026.",
   achievements: [
     "Migrated 60%+ of a large legacy MVP Android codebase toward MVVM",
     "Converted 25+ screens to Jetpack Compose",

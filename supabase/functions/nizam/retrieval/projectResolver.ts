@@ -1,7 +1,7 @@
 import type { KnowledgeChunk } from "../knowledge/fileIndex.ts";
 import { normalizeCanonicalQuery, normalizeQuery, tokenize } from "./queryNormalizer.ts";
 
-export type ProjectId = "projects-3" | "projects-4" | "projects-5" | "projects-6" | "projects-7" | "projects-8" | "projects-9" | "projects-10" | "projects-11" | "projects-14";
+export type ProjectId = "projects-3" | "projects-4" | "projects-5" | "projects-6" | "projects-7" | "projects-8" | "projects-9" | "projects-10" | "projects-11" | "projects-14" | "rn-ocr-camera-flow" | "rn-tapori-architecture";
 export type ProjectResolution = { id: ProjectId; name: string; matchedAlias: string; score: number };
 
 const PROJECTS: Array<{ id: ProjectId; name: string; aliases: string[] }> = [
@@ -15,6 +15,8 @@ const PROJECTS: Array<{ id: ProjectId; name: string; aliases: string[] }> = [
   { id: "projects-8", name: "Sally Launcher", aliases: ["sally", "sally launcher"] },
   { id: "projects-9", name: "Shockwave", aliases: ["shockwave"] },
   { id: "projects-14", name: "Digital Me", aliases: ["digital me", "digital nizam", "portfolio assistant"] },
+  { id: "rn-ocr-camera-flow", name: "OCR", aliases: ["ocr", "ocr app", "ocr repository", "document scanner"] },
+  { id: "rn-tapori-architecture", name: "Tapori AI React Native", aliases: ["tapori react native", "tapori rn", "tapori ai react native"] },
 ];
 
 const INTENTS: Array<[string, string[]]> = [

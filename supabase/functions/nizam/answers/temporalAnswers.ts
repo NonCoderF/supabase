@@ -86,7 +86,7 @@ export const getTemporalAnswer = (query: string): TemporalAnswer | null => {
     case "employment_history":
       return {
         reply:
-          "My professional Android journey includes early roles at KBG Software and Geekworkx Technologies, followed by my Senior Android Engineer role at Vantage Circle. Vantage Circle is a former employer, not my current employer.",
+          "My professional journey includes early Android work at KBG Software, React Native CRM work at Geekworkx in 2020, and then a primary focus on native Android before my Senior Android Engineer role at Vantage Circle. Vantage Circle is a former employer, not my current employer.",
         resources: [employmentResource],
       };
     case "employment_start_date":

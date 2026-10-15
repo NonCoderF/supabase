@@ -11,6 +11,7 @@ export type VisionInput = {
 export type VisionProviderError = Error & {
   status?: number;
   kind?: "timeout" | "api" | "empty" | "invalid_json";
+  providerMessage?: string;
 };
 
 const schemaInstruction = `Analyze this image carefully.
@@ -34,10 +35,12 @@ const createProviderError = (
   message: string,
   kind: VisionProviderError["kind"],
   status?: number,
+  providerMessage?: string,
 ): VisionProviderError => {
   const error = new Error(message) as VisionProviderError;
   error.kind = kind;
   error.status = status;
+  error.providerMessage = providerMessage;
   return error;
 };
 
@@ -116,8 +119,25 @@ export const analyzeWithOpenAI = async (
     });
 
     if (!response.ok) {
-      console.error("analyze-image: OpenAI request failed", { status: response.status });
-      throw createProviderError("The AI provider rejected the image analysis request.", "api", response.status);
+      const responseText = await response.text();
+      let providerMessage = responseText.slice(0, 1000);
+      try {
+        const providerBody = JSON.parse(responseText);
+        providerMessage = providerBody?.error?.message ?? providerMessage;
+      } catch {
+        // Keep the truncated response text for non-JSON provider errors.
+      }
+      console.error("analyze-image: OpenAI request failed", {
+        status: response.status,
+        model: options.model ?? Deno.env.get("OPENAI_VISION_MODEL") ?? DEFAULT_MODEL,
+        providerMessage,
+      });
+      throw createProviderError(
+        "The AI provider rejected the image analysis request.",
+        "api",
+        response.status,
+        providerMessage,
+      );
     }
 
     const data = await response.json();
