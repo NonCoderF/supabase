@@ -1,0 +1,1 @@
+curl.exe -X POST "https://jmyqvrvrguhfujgombqe.supabase.co/functions/v1/food-nutrition" -F "image=@C:\Users\NIZAMUDDIN\AndroidProjects\supabase\supabase\functions\food-nutrition\food_image.jpg"

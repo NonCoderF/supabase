@@ -1,0 +1,8 @@
+{
+  "info": { "name": "OpenFoodAI", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "https://PROJECT.supabase.co/functions/v1" }],
+  "item": [
+    { "name": "Register key", "request": { "method": "POST", "url": "{{baseUrl}}/food-nutrition/register" } },
+    { "name": "Analyze food image", "request": { "method": "POST", "body": { "mode": "formdata", "formdata": [{ "key": "image", "type": "file", "src": "food.jpg" }] }, "url": "{{baseUrl}}/food-nutrition" } }
+  ]
+}

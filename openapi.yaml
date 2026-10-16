@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: OpenFoodAI API
+  version: 1.0.0
+  description: Free packaged-food image nutrition lookup API.
+servers:
+  - url: https://PROJECT.supabase.co/functions/v1
+paths:
+  /food-nutrition/register:
+    post:
+      summary: Register a free API key
+      responses:
+        '201': { description: Created }
+  /food-nutrition:
+    post:
+      summary: Identify packaged food and return nutrition
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [image], properties: { image: { type: string, format: binary } } }
+          application/json:
+            schema: { $ref: '#/components/schemas/ImageRequest' }
+      responses:
+        '200': { description: Nutrition result }
+        '401': { description: Invalid API key }
+        '429': { description: Rate limit reached }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    ImageRequest:
+      type: object
+      properties:
+        imageBase64: { type: string }
+        imageUrl: { type: string, format: uri }
