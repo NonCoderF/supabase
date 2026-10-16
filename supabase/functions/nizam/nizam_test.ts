@@ -458,6 +458,20 @@ Deno.test("classifies scope, intent, answer mode, and templates for replica beha
   assert(engineeringIdentity?.reply.includes("Android engineer"), "engineering identity template missing Android engineer");
 });
 
+Deno.test("speciality answer covers the mobile stacks and React Native decision principle", () => {
+  for (const query of ["What your speciality", "What is your specialty", "What do you specialize in"]) {
+    const answer = getTemplateAnswer(query);
+    assert(answer, `${query} did not match the speciality template`);
+    if (!answer) {
+      continue;
+    }
+    assert(answer.reply.includes("React Native"), "speciality answer missing React Native");
+    assert(answer.reply.includes("native Android"), "speciality answer missing native Android");
+    assert(answer.reply.includes("Flutter"), "speciality answer missing Flutter");
+    assert(answer.reply.includes("use React Native where it fits"), "speciality answer missing React Native decision principle");
+  }
+});
+
 Deno.test("rejects generic personal fallback wording", () => {
   const invalid = validatePersonalAnswer(
     "personal",

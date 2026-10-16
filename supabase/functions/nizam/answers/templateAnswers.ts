@@ -9,6 +9,26 @@ export type TemplateAnswer = {
   resources: ResourceCard[];
 };
 
+export const getSpecialityAnswer = (query: string): TemplateAnswer | null => {
+  const normalized = normalizeQuery(query);
+  if (
+    !/\bwhat kind of engineer are you\b/.test(normalized) &&
+    !/\bwhat (?:(?:is|are) )?your (?:speciality|specialty|specialization)\b/.test(normalized) &&
+    !/\bwhat do you specialize in\b/.test(normalized)
+  ) {
+    return null;
+  }
+
+  return {
+    reply:
+      "My speciality is mobile application development across React Native, native Android, and Flutter. I am a native Android engineer by professional depth, with Kotlin, Jetpack Compose, architecture, performance, and developer tooling experience. My core idea is to use React Native where it fits the product and cross-platform needs, native Android when deep platform control or Android-specific performance matters, and Flutter when its Dart and widget ecosystem are the better fit. I also build practical React Native applications whenever that is the right product decision.",
+    resources: [
+      { type: "skills", id: "android", title: "Android Engineering" },
+      { type: "skills", id: "architecture", title: "Architecture" },
+    ],
+  };
+};
+
 export const getTemplateAnswer = (query: string): TemplateAnswer | null => {
   const identity = getIdentityFastPath(query);
   if (identity) {
@@ -35,16 +55,8 @@ export const getTemplateAnswer = (query: string): TemplateAnswer | null => {
   const normalized = normalizeQuery(query);
   const resume = parseResume();
 
-  if (/\bwhat kind of engineer are you\b/.test(normalized)) {
-    return {
-      reply:
-        "I'm primarily an Android engineer, but I naturally lean toward architecture and developer tooling. I enjoy building products, but I'm especially interested in reusable SDKs, Gradle plugins, modular systems, and tools that solve recurring engineering problems.",
-      resources: [
-        { type: "skills", id: "android", title: "Android Engineering" },
-        { type: "skills", id: "architecture", title: "Architecture" },
-      ],
-    };
-  }
+  const speciality = getSpecialityAnswer(normalized);
+  if (speciality) return speciality;
 
   if (/\b(why react native instead of flutter|react native or flutter|why did you choose react native|why react native over native android)\b/.test(normalized)) {
     return {

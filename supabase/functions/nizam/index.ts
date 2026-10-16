@@ -72,6 +72,27 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   const { prompt, history, historyWasInvalid } = await readRequest(req);
   if (historyWasInvalid) return jsonResponse({ error: "history must be an array" }, 400);
   if (!prompt) return jsonResponse({ error: "prompt required" }, 400);
+
+  const normalizedPrompt = prompt
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\bwhats\b/g, "what is");
+  if (
+    /\bwhat kind of engineer are you\b/.test(normalizedPrompt) ||
+    /\bwhat (?:(?:is|are) )?your (?:speciality|specialty|specialization)\b/.test(normalizedPrompt) ||
+    /\bwhat do you specialize in\b/.test(normalizedPrompt)
+  ) {
+    return jsonResponse({
+      reply: "My speciality is mobile application development across React Native, native Android, and Flutter. I am a native Android engineer by professional depth, with Kotlin, Jetpack Compose, architecture, performance, and developer tooling experience. My core idea is to use React Native where it fits the product and cross-platform needs, native Android when deep platform control or Android-specific performance matters, and Flutter when its Dart and widget ecosystem are the better fit. I also build practical React Native applications whenever that is the right product decision.",
+      resources: [
+        { type: "skills", id: "android", title: "Android Engineering" },
+        { type: "skills", id: "architecture", title: "Architecture" },
+      ],
+    });
+  }
+
   if (!OPENAI_API_KEY) return jsonResponse({ error: "OpenAI API key is not configured" }, 500);
 
   const retrievalStartedAt = performance.now();
