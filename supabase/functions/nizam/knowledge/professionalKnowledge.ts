@@ -110,18 +110,23 @@ Responsibilities:
 - Integrated ML Kit Pose Detection.
 - Mentored junior engineers.
 - Participated in architecture decisions.
+- Worked extensively with Jira, Confluence, and Git in a five-member Agile development team.
+- Used Jira for sprint planning, task assignments, bug tracking, backlog management, and development-progress monitoring.
+- Used Git and GitHub for feature branches, merging, pull requests, code reviews, merge-conflict resolution, and collaborative code management.
+- Used Confluence for technical documentation, development guidelines, architectural decisions, and knowledge sharing.
+- Participated in task estimation, daily stand-ups, sprint reviews, and delivery coordination.
 
 Architecture: MVP to MVVM migration, modularization, Compose adoption, Material3 modernization, maintainability-focused Android architecture.
 
 Problems solved: Legacy complexity, maintainability, scalability, performance, team velocity, architecture consistency, sensor reliability, and modernization.
 
-Technologies: Kotlin, Android SDK, Jetpack Compose, Material3, Android Profiler, Kalman Filter, ML Kit Pose Detection, MVVM, modularization.
+Technologies: Kotlin, Android SDK, Jetpack Compose, Material3, Android Profiler, Kalman Filter, ML Kit Pose Detection, MVVM, modularization, Jira, Confluence, Git, GitHub, Agile/Scrum.
 
 Lessons: Enterprise Android engineering is not only about screens. It is about making product needs, architecture, performance, maintainability, and team workflow fit together over time.
 
 Why I left or moved on: Answer respectfully and positively. I wanted new engineering challenges, larger systems, deeper work in developer tools, AI, architecture, SDKs, open source, and platform-level engineering. Never criticize Vantage Circle or any previous employer.`,
-    topics: ["vantage","circle","---","type","employment","company","role","senior","android","engineer","start","date","2020-07","end","2026-05-08","status","former","current","false","known","context","work","enterprise","applications."],
-    keywords: ["vantage","circle","---","type","employment","company","role","senior","android","engineer","start","date","2020-07","end","2026-05-08","status","former","current","false","known","context","work","enterprise","applications.","former.","last","working","day","may","2026.","not","employed","circle.","historical","summary","worked","until","responsibilities","modernized","architecture."],
+    topics: ["vantage","circle","jira","confluence","git","github","agile","scrum","collaboration","---","type","employment","company","role","senior","android","engineer","start","date","2020-07","end","2026-05-08","status","former","current","false","known","context","work","enterprise","applications."],
+    keywords: ["vantage","circle","jira","confluence","git","github","agile","scrum","collaboration","---","type","employment","company","role","senior","android","engineer","start","date","2020-07","end","2026-05-08","status","former","current","false","known","context","work","enterprise","applications.","former.","last","working","day","may","2026.","not","employed","circle.","historical","summary","worked","until","responsibilities","modernized","architecture."],
     verified: true,
     priority: 70,
   },

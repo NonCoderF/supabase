@@ -61,7 +61,7 @@ export const detectIntent = (query: string): DetectedIntent => {
   const isBiography = isPersonalCodingJourneyQuery(query);
   const isEducation = /\b(qualification|qualifications|degree|education|study|studied|graduation|college|university|mechanical engineering)\b/.test(normalized) ||
     /\bacademic background\b/.test(normalized);
-  const isExperience = /\b(experience|company|companies|current job|worked|work at|vantage circle|geekwork|geekworkx|kbg|tensorflow lite|tflite|squat detection|exercise recognition)\b/.test(normalized);
+  const isExperience = /\b(experience|company|companies|current job|worked|work at|vantage circle|geekwork|geekworkx|kbg|tensorflow lite|tflite|squat detection|exercise recognition|jira|confluence|git|github|agile|scrum|collaboration tools)\b/.test(normalized);
   const isProjects = /\b(project|projects|favorite project|proud project|archguard|sonicbridge|tapori|biometric sdk|orhan|sally launcher|shockwave)\b/.test(normalized);
   const isSkills = /\b(skills|skill|tech stack|technologies)\b/.test(normalized) ||
     (hasPersonalFrame && /\b(kotlin|java|android sdk|compose|gradle|architecture|modularization|coroutines|flow)\b/.test(normalized));
