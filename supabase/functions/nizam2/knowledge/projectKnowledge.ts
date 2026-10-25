@@ -98,41 +98,30 @@ Common questions:
     title: "SonicBridge",
     content: `## SonicBridge
 
-Status: Public project.
+Developer: Nizamuddin Ali Ahmed. Category: real-time audio streaming / Android / networking / web audio.
+Status: Published production project. The Android Mobile receiver and Android TV transmitter are officially available on Google Play, and the browser receiver is deployed on Vercel. It remains a local-network system, not a cloud audio streaming service.
 
-Mission: Stream Android TV audio to a mobile device over local Wi-Fi.
+Official links: Android Mobile https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge ; Android TV https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge.tv ; Web App https://sonicbridge-navy.vercel.app/ ; TV source https://github.com/NonCoderF/Wifi-Sound-Transmitter-TV-App .
 
-Problem: I wanted a practical way to bridge TV audio to another Android device in real time.
+Pipeline: Android TV playback -> MediaProjection -> AudioPlaybackCaptureConfiguration -> AudioRecord -> PCM packetization -> bounded capture queue -> separate bounded queue per client -> WebSocket over TCP/IP -> Android/Web receiver -> AudioTrack or Web Audio. This is TCP networking on the local LAN.
 
-Architecture: Android TV and mobile apps connected through TCP networking, with foreground services supporting continuous streaming.
+Format and calculation: signed 16-bit little-endian PCM, 48,000 Hz stereo. 48,000 * 2 * 2 = 192,000 bytes/sec; at 10 ms per packet, 192,000 * 0.010 = 1,920 bytes. That is 100 nominal packets/sec and 1.536 Mbps raw audio. Packet duration is not measured end-to-end latency.
 
-Technology: Kotlin, Audio Playback Capture API, TCP networking, Jetpack Compose, foreground services.
+Freshness-first algorithm: capture and per-client queue capacity are each 3 packets, or 30 ms of PCM payload. When full, stale audio is discarded to prioritize recent audio. This can create gaps or jitter. It does not remove TCP buffering, retransmission delay, head-of-line blocking, or Wi-Fi jitter.
 
-Engineering decisions: Treat capture, transport, service lifecycle, permissions, latency, and user experience as one system. Real-time audio does not work well if each part is designed in isolation.
+Concurrency: Network reception must not wait for slow audio processing/playback. Separate receive and playback work improves responsiveness. Independent per-client queues are intended to keep one slow receiver from stalling all receivers, without claiming stronger guarantees than the available source supports.
 
-Challenges: Latency, Android permissions, foreground service behavior, local network reliability, platform constraints, and continuous streaming.
+Verified TV technologies: Kotlin, MediaProjection, AudioPlaybackCaptureConfiguration, AudioRecord, Ktor WebSocket server, WebSocket/TCP, Kotlin Coroutines, Jetpack Compose for TV, and foreground service. The Android receiver role is to connect, consume binary PCM, feed AudioTrack, and handle lifecycle/network interruptions; exact receiver buffering/thread details are not asserted without its source.
 
-Trade-offs: Local Wi-Fi keeps the system practical and private, but it requires careful handling of network reliability and latency.
+Discovery: An earlier documented receiver implementation derived the first three IPv4 octets, scanned hosts 1-254 in batches of 32, checked port 8080, and verified WebSocket /audio. It assumed /24; ConnectivityManager, LinkProperties, and CIDR calculation are improvements only if verified in latest receiver source. Browser networking is security-restricted and cannot be treated like native subnet scanning.
 
-Lessons learned: Audio engineering forces disciplined thinking across platform APIs, networking, lifecycle, and performance.
+Web deployment: Vercel hosts the frontend; the intended audio path is browser directly to the TV over local Wi-Fi, not through Vercel. HTTPS/mixed-content, local-network permissions, and ws/wss rules can affect connectivity. Do not claim universal browser support or measured production connectivity.
 
-Interesting story: SonicBridge reflects my interest in building something useful at the boundary of Android platform engineering and audio.
+Synchronization: wired-headphone Android testing had excellent perceived lip-sync, but no verified end-to-end latency measurement exists. Distinguish perceived sync, 10 ms packets, 30 ms application queues, network time, playback buffering, and measured latency. Never claim 0 ms, guaranteed sync, or 99% accuracy.
 
-Future roadmap: Improve stability, reduce latency, polish the product experience, and explore deeper audio engineering.
-
-TV repository: https://github.com/NonCoderF/Wifi-Sound-Transmitter-TV-App
-
-Mobile repository: https://github.com/NonCoderF/Sonic-Bridge
-
-Demo: Not provided.
-
-Related articles: Not explicitly provided.
-
-Common questions:
-- Why SonicBridge? Because it is a real engineering problem across audio, networking, Android services, and user experience.
-- What was hard? Latency, permissions, service lifecycle, and reliability.`,
-    topics: ["sonicbridge","status","public","project.","mission","stream","android","audio","mobile","device","over","local","wi-fi.","problem","wanted","practical","way","bridge","another","real","time.","architecture","and","apps"],
-    keywords: ["sonicbridge","status","public","project.","mission","stream","android","audio","mobile","device","over","local","wi-fi.","problem","wanted","practical","way","bridge","another","real","time.","architecture","and","apps","connected","through","tcp","networking","with","foreground","services","supporting","continuous","streaming.","technology","kotlin","playback","capture","api","jetpack"],
+Interview guidance: Explain SonicBridge as a distributed audio system; PCM was chosen for a simple low-delay path at the cost of bandwidth; small packets and bounded queues favor freshness; TCP is practical and browser-compatible but can head-of-line block; Wi-Fi degradation can cause drops/jitter; Vercel serves UI only; it differs from Bluetooth through local Wi-Fi and software playback. Future ideas, not completed claims: Opus, mDNS/NSD, QR pairing, authentication, wider browser support, better jitter/adaptive buffering, latency diagnostics, and equalizer controls.`,
+    topics: ["sonicbridge","real-time audio","android tv","web audio","websocket","tcp","pcm","audiorecord","audiotrack","mediaprojection","low latency","freshness-first","bounded queue","multi-client","discovery","vercel"],
+    keywords: ["sonicbridge","1920 bytes","10 ms","100 packets","1.536 mbps","48000 hz","stereo","signed 16-bit","little-endian","30 ms","stale packets","head-of-line blocking","socket blocking","port 8080","/audio","cidr","connectivitymanager","linkproperties","local wifi","no cloud","future"],
     verified: true,
     priority: 70,
   },

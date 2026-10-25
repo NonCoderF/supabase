@@ -14,8 +14,10 @@ export type ResourceCard = {
   type: ResourceType;
   id: string;
   title: string;
+  label?: string;
   subtitle?: string;
   url?: string;
+  alternateUrls?: string[];
 };
 
 type ResourceDefinition = ResourceCard & {
@@ -105,14 +107,51 @@ const RESOURCES: ResourceDefinition[] = [
   },
   {
     type: "project",
-    id: "sonicbridge",
-    title: "SonicBridge",
-    subtitle: "Android TV audio streaming over local Wi-Fi",
-    url: "https://github.com/NonCoderF/Sonic-Bridge",
+    id: "sonicbridge-live-web-app",
+    title: "SonicBridge — Live Web App",
+    label: "SonicBridge — Live Web App",
+    subtitle: "Try the live browser receiver",
+    url: "https://sonicbridge-navy.vercel.app/",
     memoryIds: ["project-sonicbridge", "project-summary", "resume-projects"],
     relatedKnowledgeIds: ["projects-4", "project-sonicbridge"],
-    semanticTopics: ["tcp networking", "local networking", "audio streaming", "android tv", "network reliability"],
-    keywords: ["sonicbridge", "sonic bridge", "audio streaming", "android tv"],
+    semanticTopics: ["web audio", "browser receiver", "live demo", "audio streaming"],
+    keywords: ["sonicbridge", "sonic bridge", "live demo", "web app", "web receiver", "try sonicbridge"],
+  },
+  {
+    type: "project",
+    id: "sonicbridge-android-mobile",
+    title: "SonicBridge — Android Mobile",
+    label: "SonicBridge — Android Mobile",
+    subtitle: "Published receiver app on Google Play",
+    url: "https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge",
+    memoryIds: ["project-sonicbridge", "project-summary", "resume-projects"],
+    relatedKnowledgeIds: ["projects-4", "project-sonicbridge"],
+    semanticTopics: ["android mobile", "receiver app", "audiotrack", "google play"],
+    keywords: ["sonicbridge", "sonic bridge", "android mobile", "android phone", "receiver app", "phone app", "download sonicbridge", "google play"],
+  },
+  {
+    type: "project",
+    id: "sonicbridge-android-tv",
+    title: "SonicBridge — Android TV",
+    label: "SonicBridge — Android TV",
+    subtitle: "Published transmitter app on Google Play",
+    url: "https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge.tv",
+    memoryIds: ["project-sonicbridge", "project-summary", "resume-projects"],
+    relatedKnowledgeIds: ["projects-4", "project-sonicbridge"],
+    semanticTopics: ["android tv", "transmitter app", "audio capture", "google play"],
+    keywords: ["sonicbridge", "sonic bridge", "android tv", "tv app", "transmitter app", "download sonicbridge tv", "google play"],
+  },
+  {
+    type: "project",
+    id: "sonicbridge-source-code",
+    title: "SonicBridge — Source Code",
+    label: "SonicBridge — Source Code",
+    subtitle: "Android TV transmitter repository",
+    url: "https://github.com/NonCoderF/Wifi-Sound-Transmitter-TV-App",
+    memoryIds: ["project-sonicbridge", "project-summary", "resume-projects"],
+    relatedKnowledgeIds: ["projects-4", "project-sonicbridge"],
+    semanticTopics: ["tcp networking", "local networking", "audio streaming", "android tv", "network reliability", "pcm", "web audio", "websocket"],
+    keywords: ["sonicbridge", "sonic bridge", "source code", "audio streaming", "android tv", "pcm", "web audio", "websocket", "audio latency"],
   },
   {
     type: "project",
@@ -273,7 +312,7 @@ export const resolveRelevantResources = (
     !resource.memoryIds?.length || resource.memoryIds.some((id) => memoryIds.has(id))
   );
   return uniqueResources(supportedMatches.length ? supportedMatches : exactMatches)
-    .slice(0, 2)
+    .slice(0, 4)
     .map(stripInternalFields);
 };
 

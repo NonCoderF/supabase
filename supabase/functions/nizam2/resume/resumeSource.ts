@@ -66,9 +66,9 @@ export const RESUME_JSON: ParsedResume = {
     {
       id: "sonicbridge",
       name: "SonicBridge",
-      url: "https://github.com/NonCoderF/Sonic-Bridge",
+      url: "https://github.com/NonCoderF/Wifi-Sound-Transmitter-TV-App",
       summary:
-        "Android TV and mobile audio streaming project over local Wi-Fi using Kotlin, Audio Playback Capture API, TCP networking, Jetpack Compose, and foreground services.",
+        "Published production SonicBridge system: Android TV transmitter and Android Mobile receiver on Google Play, plus a Vercel web receiver. Uses Kotlin, MediaProjection, AudioPlaybackCaptureConfiguration, AudioRecord, PCM, WebSocket/TCP, bounded freshness-first queues, and Android/web playback. Android Mobile: https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge ; Android TV: https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge.tv ; Web: https://sonicbridge-navy.vercel.app/.",
     },
     {
       id: "tapori-ai",

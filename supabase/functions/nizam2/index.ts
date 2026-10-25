@@ -424,7 +424,7 @@ serve(async (req: Request): Promise<Response> => {
       .filter((resource, index, all) =>
         all.findIndex((candidate) => candidate.type === resource.type && candidate.id === resource.id) === index
       )
-      .slice(0, 1);
+      .slice(0, 4);
     logPipelineDebug(requestId, "resource_selection", {
       requested: understanding.shouldSurfaceResources,
       candidates: evidenceResourceSelection.diagnostics,

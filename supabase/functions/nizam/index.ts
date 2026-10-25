@@ -123,7 +123,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
     prompt,
     history.map((message) => message.content),
     retrieval.chunks,
-  ).slice(0, 1);
+  ).slice(0, 4);
 
   const wantsStream = req.headers.get("accept")?.includes("text/event-stream") === true;
   if (wantsStream) {
@@ -442,7 +442,7 @@ serve(async (req: Request): Promise<Response> => {
         : [];
       const streamResources = [...streamEvidenceResources.resources, ...streamExplicitResources]
         .filter((resource, index, all) => all.findIndex((candidate) => candidate.type === resource.type && candidate.id === resource.id) === index)
-        .slice(0, 1);
+        .slice(0, 4);
       let streamed: Response;
       try {
         streamed = await streamOpenAIChat(OPENAI_API_KEY, messages, { ...remoteMetrics, purpose: "stream_generation" });
@@ -670,7 +670,7 @@ serve(async (req: Request): Promise<Response> => {
       .filter((resource, index, all) =>
         all.findIndex((candidate) => candidate.type === resource.type && candidate.id === resource.id) === index
       )
-      .slice(0, 1);
+      .slice(0, 4);
     addPerformanceStage(performanceTrace, "resourceSelectionMs", resourceStartedAt);
     logPipelineDebug(requestId, "resource_selection", {
       requested: understanding.shouldSurfaceResources,

@@ -138,6 +138,52 @@ Deno.test("resource cards are scoped to the current turn", async () => {
   );
   assertEquals(
     resolveTurnResources("Future capabilities", ["Tell me about SonicBridge"], sonic).map((resource) => resource.id),
-    ["sonicbridge"],
+    ["sonicbridge-live-web-app", "sonicbridge-android-mobile", "sonicbridge-android-tv", "sonicbridge-source-code"],
   );
+});
+
+Deno.test("SonicBridge resources expose live app and source links without duplicates", () => {
+  const queries = [
+    "What is SonicBridge?",
+    "Can I try SonicBridge?",
+    "Show me the live demo.",
+    "How does SonicBridge work?",
+    "Explain the SonicBridge latency algorithm.",
+  ];
+
+  for (const query of queries) {
+    const resources = resolveTurnResources(query, [], []);
+    const ids = resources.map((resource) => resource.id);
+    assertEquals(new Set(ids).size, ids.length, `${query} returned duplicate resources`);
+    assert(
+      resources.some((resource) =>
+        resource.label === "SonicBridge — Live Web App" &&
+        resource.url === "https://sonicbridge-navy.vercel.app/"
+      ),
+      `${query} did not return the live SonicBridge web app resource`,
+    );
+    if (!/live demo|try sonicbridge/i.test(query)) {
+      assert(
+        resources.some((resource) =>
+          resource.label === "SonicBridge — Android Mobile" &&
+          resource.url === "https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge"
+        ),
+        `${query} did not return the SonicBridge Android Mobile resource`,
+      );
+      assert(
+        resources.some((resource) =>
+          resource.label === "SonicBridge — Android TV" &&
+          resource.url === "https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge.tv"
+        ),
+        `${query} did not return the SonicBridge Android TV resource`,
+      );
+      assert(
+        resources.some((resource) =>
+          resource.label === "SonicBridge — Source Code" &&
+          resource.url === "https://github.com/NonCoderF/Wifi-Sound-Transmitter-TV-App"
+        ),
+        `${query} did not return the SonicBridge source resource`,
+      );
+    }
+  }
 });

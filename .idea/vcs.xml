@@ -3,6 +3,7 @@
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/admin-panel" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/portfolio.github.io" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/supabase/functions/admin" vcs="Git" />
   </component>
 </project>

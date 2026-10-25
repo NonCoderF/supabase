@@ -279,7 +279,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["sonicbridge", "sonic bridge", "audio", "tcp", "wifi", "local network", "android tv"],
     phrases: ["tell me about sonicbridge", "what is sonicbridge", "what you learned from sonicbridge"],
     content:
-      "SonicBridge streams Android TV audio to a mobile device over local Wi-Fi. I built it around Kotlin, Audio Playback Capture API, TCP networking, Jetpack Compose, and foreground services. It taught me to think about capture, transport, permissions, service lifecycle, latency, local network reliability, and UX as one system.",
+      "SonicBridge is my published production local-network real-time audio system. The Android TV transmitter and Android Mobile receiver are available on Google Play, and a web receiver is deployed on Vercel. Its path uses MediaProjection, AudioPlaybackCaptureConfiguration, AudioRecord, 48 kHz stereo signed 16-bit PCM packetization, bounded freshness-first queues, WebSocket/TCP, and Android or browser playback. Capture and playback are separated so slow audio work does not block network reception; per-client queues prevent one slow receiver from automatically stalling others. Android Mobile: https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge. Android TV: https://play.google.com/store/apps/details?id=com.sparkstudios.sonicbridge.tv. Web: https://sonicbridge-navy.vercel.app/. TV source: https://github.com/NonCoderF/Wifi-Sound-Transmitter-TV-App.",
     priority: 94,
   },
   {
