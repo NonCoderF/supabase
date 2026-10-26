@@ -3,6 +3,7 @@ import { MAX_HISTORY_MESSAGES, sanitizeHistory } from "./history.ts";
 import { resolveConversation } from "./conversationContext.ts";
 import { retrieveLocalKeywordKnowledge } from "./retrieval/localKeywordRetriever.ts";
 import { resolveTurnResources } from "./resources/resourceResolver.ts";
+import { retrieveKnowledgeChunks } from "./knowledge/fileIndex.ts";
 
 const turns = (...messages: Array<["user" | "assistant", string]>) =>
   messages.map(([role, content]) => ({ role, content }));
@@ -15,7 +16,7 @@ Deno.test("resolves a pronoun to the active project while retaining the comparis
 
   assertEquals(result.activeProject?.name, "FormFit");
   assertEquals(result.resolvedQuery, "Is FormFit connected to FindMyRecipe?");
-  assertEquals(result.referencedProjects.map((project) => project.name), ["FindMyRecipe", "FormFit"]);
+  assertEquals(result.referencedProjects.map((project) => project.name), ["FormFit", "FindMyRecipe"]);
 });
 
 Deno.test("correction recovers the unanswered relationship question", () => {
@@ -59,4 +60,67 @@ Deno.test("relationship retrieval and resources stay project-specific and unique
   assert(ids.includes("project:findmyrecipe"));
   assertEquals(new Set(ids).size, ids.length);
   assert(!ids.some((id) => id.includes("sonicbridge")));
+});
+
+Deno.test("resolves pair language, switching, typos, and second-app references", () => {
+  const first = resolveConversation("What is FindMyRecipe?", []);
+  const second = resolveConversation("And FormFit?", turns(["user", first.resolvedQuery]));
+  assertEquals(second.referencedProjects.map((project) => project.name), ["FindMyRecipe", "FormFit"]);
+
+  const pair = resolveConversation("How are both connected?", turns(
+    ["user", "What is FindMyRecipe?"],
+    ["assistant", "A recipe app."],
+    ["user", "And FormFit?"],
+    ["assistant", "A fitness app."],
+  ));
+  assert(pair.resolvedQuery.includes("FindMyRecipe and FormFit"));
+
+  const typo = resolveConversation("How are formfot and findmyreceipe connected?", []);
+  assert(typo.resolvedQuery.includes("FormFit"));
+  assert(typo.resolvedQuery.includes("FindMyRecipe"));
+
+  const secondApp = resolveConversation("Tell me about the second app.", turns(
+    ["user", "What is FindMyRecipe?"],
+    ["user", "And FormFit?"],
+  ));
+  assertEquals(secondApp.resolvedQuery, "Tell me about FormFit.\nResolved projects: FindMyRecipe, FormFit");
+});
+
+Deno.test("authoritative stories distinguish motivation, relationship, and backend facts", async () => {
+  const recipe = (await retrieveKnowledgeChunks("Why did you build FindMyRecipe?")).find((chunk) => chunk.id === "projects-10");
+  const fitness = (await retrieveKnowledgeChunks("Why did you build FormFit?")).find((chunk) => chunk.id === "projects-11");
+  const relationship = (await retrieveKnowledgeChunks("How are FindMyRecipe and FormFit connected?"))
+    .find((chunk) => chunk.id === "projects-12");
+  assert(recipe?.content.includes("mother"));
+  assert(fitness?.content.includes("burn those calories"));
+  assert(relationship?.content.includes("conceptual"));
+  assert(relationship?.content.includes("No shared database"));
+});
+
+Deno.test("context switching does not leak the older project into resources", async () => {
+  const resolved = resolveConversation("Now compare it with FindMyRecipe.", turns(
+    ["user", "What is FormFit?"],
+    ["user", "Tell me about SonicBridge."],
+  ));
+  assertEquals(resolved.activeProject?.name, "SonicBridge");
+  assertEquals(resolved.referencedProjects.map((project) => project.name), ["SonicBridge", "FindMyRecipe"]);
+  const retrieval = await retrieveLocalKeywordKnowledge(resolved.resolvedQuery);
+  const resources = resolveTurnResources(resolved.resolvedQuery, [], retrieval.chunks);
+  assert(!resources.some((resource) => resource.id === "formfit"));
+  assert(resources.some((resource) => resource.id === "findmyrecipe"));
+  assert(resources.some((resource) => resource.id.includes("sonicbridge")));
+});
+
+Deno.test("full-link requests return both canonical Play Store URLs once", () => {
+  const resources = resolveTurnResources(
+    "Give me the full Play Store links for FindMyRecipe and FormFit.",
+    [],
+    [],
+  );
+  const links = resources.map((resource) => resource.playStoreUrl).filter(Boolean);
+  assertEquals(links, [
+    "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe",
+    "https://play.google.com/store/apps/details?id=com.sparkstudios.formfit",
+  ]);
+  assertEquals(new Set(links).size, links.length);
 });

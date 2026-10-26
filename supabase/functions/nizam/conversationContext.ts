@@ -16,8 +16,9 @@ export type ResolvedConversation = ConversationState & {
   references: Array<{ phrase: string; meaning: string }>;
 };
 
-const CONTEXT_WORDS = /\b(it|this|that|the app|the project|both|the previous one|the latter|the former)\b/i;
-const CORRECTION = /^(?:no|nope|not that|that'?s not what i meant|i meant)\s*[,;:]?\s*(?:the\s+)?(.+?)\s*[.!?]?$/i;
+const CONTEXT_WORDS = /\b(it|this|that|the app|the project|both|them|their|these two|these apps|which one|the two|the first app|the second app|the previous one|the latter|the former)\b/i;
+const PAIR_WORDS = /\b(both|them|their|these two|these apps|which one|the two|the first app|the second app|compare|comparison|connected|relationship|links?|why did you build them|and)\b/i;
+const CORRECTION = /^(?:no\b|nope\b|not that\b|that'?s not what i meant\b|i meant\b)\s*[,;:]?\s*(?:the\s+)?(.+?)\s*[.!?]?$/i;
 const QUESTION = /\?|\b(why|what|how|is|are|does|did|can|which|when|where)\b/i;
 
 const uniqueProjects = (projects: ProjectResolution[]): ProjectResolution[] => {
@@ -25,67 +26,96 @@ const uniqueProjects = (projects: ProjectResolution[]): ProjectResolution[] => {
   return projects.filter((project) => !seen.has(project.id) && seen.add(project.id));
 };
 
-const userTurns = (history: ChatMessage[]): ChatMessage[] => history.filter((message) => message.role === "user");
+const userTurns = (history: ChatMessage[]): ChatMessage[] =>
+  history.filter((message) => message.role === "user");
 
-const latestUserProjects = (history: ChatMessage[]): ProjectResolution[] => {
-  const turns = userTurns(history).slice().reverse();
-  for (const turn of turns) {
-    const projects = resolveProjects(turn.content);
-    if (projects.length) return projects;
-  }
-  return [];
-};
+const projectsMentionedChronologically = (history: ChatMessage[]): ProjectResolution[] =>
+  uniqueProjects(userTurns(history).flatMap((turn) => resolveProjects(turn.content)));
 
-const latestQuestion = (history: ChatMessage[]): string | undefined => {
-  const turns = userTurns(history).slice().reverse();
-  return turns.find((turn) => QUESTION.test(turn.content))?.content;
-};
+const latestQuestion = (history: ChatMessage[]): string | undefined =>
+  userTurns(history).slice().reverse().find((turn) => QUESTION.test(turn.content))?.content;
 
 const latestAssistant = (history: ChatMessage[]): string | undefined =>
   history.slice().reverse().find((message) => message.role === "assistant")?.content;
 
-const replaceReference = (query: string, project: string): string =>
+const replaceSingularReference = (query: string, project: string): string =>
   query.replace(/\b(it|this|that|the app|the project|the previous one|the latter|the former)\b/gi, project);
+
+const replacePairReference = (query: string, projects: ProjectResolution[]): string => {
+  if (projects.length < 2) return query;
+  const [first, second] = projects;
+  const names = `${first.name} and ${second.name}`;
+  return query
+    .replace(/\bwhich one\b/gi, `which of ${names}`)
+    .replace(/\b(the first app|the second app)\b/gi, (phrase) =>
+      phrase.toLowerCase().startsWith("the first") ? first.name : second.name)
+    .replace(/\b(both|them|their|these two|these apps|the two)\b/gi, names);
+};
 
 export const resolveConversation = (
   query: string,
   history: ChatMessage[],
 ): ResolvedConversation => {
   const explicit = resolveProjects(query);
-  const previousProjects = latestUserProjects(history);
+  const priorProjects = projectsMentionedChronologically(history);
+  const previousActive = priorProjects.at(-1);
   const correction = query.match(CORRECTION);
   const corrected = correction ? resolveProjects(correction[1]) : [];
   const hasContextReference = CONTEXT_WORDS.test(query);
-  // In a follow-up such as "Is it connected to FindMyRecipe?", the explicit
-  // project is the comparison target; the pronoun still points at the prior
-  // active project.
-  const activeProject = corrected[0] ?? (hasContextReference ? previousProjects[0] ?? explicit[0] : explicit[0] ?? previousProjects[0]);
-  const references = uniqueProjects([...corrected, ...explicit, ...previousProjects]);
+  const hasPairReference = PAIR_WORDS.test(query);
   const pendingQuestion = correction ? latestQuestion(history) : undefined;
-  const isAmbiguous = hasContextReference && !activeProject;
+
+  let referencedProjects: ProjectResolution[];
+  if (corrected.length) {
+    referencedProjects = uniqueProjects([
+      corrected[0],
+      ...(pendingQuestion ? resolveProjects(pendingQuestion) : []),
+    ]);
+  } else if (explicit.length >= 2) {
+    referencedProjects = explicit;
+  } else if (hasPairReference) {
+    referencedProjects = uniqueProjects([...priorProjects, ...explicit]).slice(-2);
+  } else if (hasContextReference && explicit.length && previousActive) {
+    referencedProjects = uniqueProjects([previousActive, explicit[0]]);
+  } else {
+    referencedProjects = explicit.length ? [explicit[0]] : previousActive ? [previousActive] : [];
+  }
+
+  const activeProject = corrected[0] ?? (
+    hasContextReference && previousActive && explicit.length === 1
+      ? previousActive
+      : explicit[0] ?? previousActive
+  );
+  const isAmbiguous = hasContextReference && !activeProject && referencedProjects.length === 0;
 
   let resolvedQuery = query;
   if (correction && corrected[0] && pendingQuestion) {
-    resolvedQuery = replaceReference(pendingQuestion, corrected[0].name);
-    if (!resolveProjects(resolvedQuery).some((project) => project.id === corrected[0].id)) {
-      resolvedQuery = `${corrected[0].name}: ${pendingQuestion}`;
+    resolvedQuery = replaceSingularReference(pendingQuestion, corrected[0].name);
+  } else {
+    if (activeProject && hasContextReference) {
+      resolvedQuery = replaceSingularReference(query, activeProject.name);
     }
-  } else if (activeProject && hasContextReference) {
-    resolvedQuery = replaceReference(query, activeProject.name);
+    if (referencedProjects.length >= 2 && hasPairReference) {
+      resolvedQuery = replacePairReference(resolvedQuery, referencedProjects);
+    }
+  }
+
+  if (referencedProjects.length && !referencedProjects.every((project) => resolvedQuery.toLowerCase().includes(project.name.toLowerCase()))) {
+    resolvedQuery = `${resolvedQuery}\nResolved projects: ${referencedProjects.map((project) => project.name).join(", ")}`;
   }
 
   return {
     originalQuery: query,
     resolvedQuery,
     activeProject,
-    referencedProjects: references,
+    referencedProjects,
     previousUserIntent: latestQuestion(history) ?? "",
     pendingQuestion,
     lastAssistantResponse: latestAssistant(history),
     ambiguousReference: isAmbiguous,
     references: [
       ...(corrected[0] ? [{ phrase: correction?.[1] ?? "correction", meaning: corrected[0].name }] : []),
-      ...(activeProject && hasContextReference ? [{ phrase: query.match(CONTEXT_WORDS)?.[0] ?? "reference", meaning: activeProject.name }] : []),
+      ...referencedProjects.slice(0, 2).map((project) => ({ phrase: "conversation entity", meaning: project.name })),
     ],
   };
 };

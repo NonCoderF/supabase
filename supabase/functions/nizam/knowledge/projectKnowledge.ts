@@ -388,7 +388,7 @@ Android technology: Kotlin, Jetpack Compose, Hilt, Retrofit, CameraX, AI Vision,
 
 Repository: https://github.com/NonCoderF/CookWare
 
-Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en
+Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe
 
 Common questions:
 - What is FindMyRecipe? An Android app that turns ingredient photos into cuisine-aware recipe suggestions.
@@ -411,7 +411,7 @@ Status: Public Android fitness application.
 
 Development period: Autumn 2026, after FindMyRecipe (approximate; this is a development period, not a precise launch date).
 
-Origin story: After building FindMyRecipe, I wanted to exercise and burn calories, but many fitness apps put useful capabilities behind premium subscriptions. As an Android developer, I decided to build my own application. I am also a bedroom dancer who enjoys watching dance videos on television and copying the movements; that interest inspired the Record & Repeat concept.
+Origin story: FormFit was a natural continuation of FindMyRecipe. FindMyRecipe helps answer what to cook; after enjoying the food, I asked how to burn those calories. That thought inspired FormFit, an Android application for exercise recognition and movement tracking. Frustration with fitness apps putting useful capabilities behind premium subscriptions and my interest in dancing also influenced the product and the Record & Repeat concept.
 
 Features: Push-up tracking, squat tracking, jumping-jack tracking, treadmill running, and Record & Repeat. Record & Repeat is a movement-practice concept for capturing reference movements from a video playing on a TV, analyzing human poses, and practicing with the device camera. Do not describe that concept as a completed or shipped capability unless a verified implementation record is added.
 
@@ -424,11 +424,11 @@ Repository: https://github.com/NonCoderF/fitness
 Play Store: https://play.google.com/store/apps/details?id=com.sparkstudios.formfit
 
 Common questions:
-- What inspired FormFit? Frustration with fitness subscriptions and my interest in dancing.
+- What inspired FormFit? The idea of burning calories after the food-discovery concept behind FindMyRecipe, alongside frustration with fitness subscriptions and my interest in dancing.
 - What is Record & Repeat? A movement-practice concept inspired by copying dance videos from a TV; its completion status is not verified here.
 - How does FormFit detect exercises? Through camera-based body-landmark analysis, movement recognition, repetition counting, and on-device inference as described by the project brief.`,
     topics: ["formfit", "form fit", "fitness", "exercise", "workout", "push ups", "pushups", "squats", "jumping jacks", "treadmill", "record and repeat", "dance", "camera", "pose", "ml kit", "tensorflow lite", "on device", "engineering challenges"],
-    keywords: ["formfit", "form fit", "fitness app", "exercise tracking", "push-up tracking", "pushup tracking", "squat tracking", "jumping jack tracking", "treadmill running", "record & repeat", "record and repeat", "dance movement", "kotlin", "jetpack compose", "mvvm", "clean architecture", "camerax", "ml kit pose detection", "tensorflow lite", "body landmarks", "movement recognition", "repetition counting", "on-device inference", "subscription frustration", "engineering challenges", "technical challenges", "architecture"],
+    keywords: ["formfit", "form fit", "fitness app", "exercise tracking", "push-up tracking", "pushup tracking", "squat tracking", "jumping jack tracking", "treadmill running", "record & repeat", "record and repeat", "dance movement", "burn calories", "findmyrecipe continuation", "kotlin", "jetpack compose", "mvvm", "clean architecture", "camerax", "ml kit pose detection", "tensorflow lite", "body landmarks", "movement recognition", "repetition counting", "on-device inference", "subscription frustration", "engineering challenges", "technical challenges", "architecture"],
     verified: true,
     priority: 92,
   },
@@ -440,11 +440,19 @@ Common questions:
     title: "From Recipes to Repetitions",
     content: `## From Recipes to Repetitions
 
-FindMyRecipe and FormFit are connected by the same everyday-product philosophy: build what you wish existed. FindMyRecipe began with my mother's recurring question about what to cook. FormFit followed when I wanted accessible exercise features without premium subscription barriers, with an additional spark from my love of dancing.
+FindMyRecipe and FormFit are connected through the origin story. My mother repeatedly asked what we should cook, which led to FindMyRecipe. After the food-discovery idea, the next question was how to burn those calories, which inspired FormFit.
 
-The humorous life loop is: FindMyRecipe helps decide what to eat, I enjoy the meal, then I want to exercise, so I use FormFit. One project turns available ingredients into a meal; the other turns movement into practice and repetitions. They are separate Android applications, not one shared codebase or backend.` ,
+FindMyRecipe answers what to cook; FormFit addresses how to exercise afterward. They are separate Android applications with separate purposes. No shared database, backend integration, calorie synchronization, or API communication between them is documented. Their connection is conceptual, not technical.`,
+    relationships: [{
+      relationship: "inspired_by",
+      source: "FormFit",
+      target: "FindMyRecipe",
+      explanation: "FormFit originated from the idea of burning calories after the food-discovery concept behind FindMyRecipe.",
+      integration: "conceptual",
+      technicalIntegrationVerified: false,
+    }],
     topics: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe and formfit", "project relationship", "everyday experiences", "build what you wish existed", "food and fitness", "cooking and exercise"],
-    keywords: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe formfit", "findmyrecipe and formfit", "find my recipe form fit", "relationship between projects", "connected projects", "connected", "build what you wish existed", "mother cooking question", "fitness subscriptions", "bedroom dancer", "eat and exercise"],
+    keywords: ["from recipes to repetitions", "recipes to repetitions", "findmyrecipe formfit", "findmyrecipe and formfit", "find my recipe form fit", "relationship between projects", "connected projects", "connected", "conceptual connection", "burn calories", "what to cook", "mother cooking question", "fitness subscriptions", "bedroom dancer", "eat and exercise"],
     verified: true,
     priority: 94,
   },

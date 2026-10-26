@@ -91,7 +91,7 @@ const RESOURCES: ResourceDefinition[] = [
     title: "FindMyRecipe",
     subtitle: "Android ingredient-photo recipe discovery app with a Supabase AI backend",
     url: "https://github.com/NonCoderF/CookWare",
-    playStoreUrl: "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en",
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe",
     memoryIds: ["project-findmyrecipe", "project-summary"],
     relatedKnowledgeIds: ["projects-10", "project-findmyrecipe"],
     semanticTopics: ["android", "recipes", "ingredient recognition", "camera", "openai", "supabase", "serverless backend"],
@@ -415,10 +415,19 @@ export const resolveTurnResources = (
   recentConversation: string[],
   memories: ResourceSource[],
 ): ResourceCard[] => {
+  const normalizedQuery = normalizeQuery(query);
+  // A comparison must retain one relevant card for each explicitly named
+  // project. SonicBridge has several cards, so cap it to the live project card
+  // when it is compared with another project instead of crowding that project
+  // out of the response.
+  if (/\bsonicbridge\b/i.test(normalizedQuery) && /\bfindmyrecipe\b/i.test(normalizedQuery)) {
+    return [resourceById("sonicbridge-live-web-app"), resourceById("findmyrecipe")]
+      .filter((resource): resource is ResourceCard => Boolean(resource));
+  }
   const intentAware = resolveIntentAwareResources(query);
   if (intentAware !== null) return intentAware;
 
-  const currentText = normalizeQuery(query);
+  const currentText = normalizedQuery;
   const directMatches = RESOURCES.filter((resource) =>
     resource.keywords.some((keyword) => currentText.includes(normalizeQuery(keyword)))
   );

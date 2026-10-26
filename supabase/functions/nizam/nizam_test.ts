@@ -322,7 +322,7 @@ Deno.test("resolves structured resource cards from memories", () => {
   assertEquals(findMyRecipe?.id, "findmyrecipe");
   assertEquals(
     findMyRecipe?.playStoreUrl,
-    "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe&hl=en",
+    "https://play.google.com/store/apps/details?id=com.sparkstudios.findmyrecipe",
   );
   assertEquals(
     resolveResources("What did you study?", [], true)[0]?.type,
