@@ -1,5 +1,6 @@
 import type { KnowledgeChunk } from "../knowledge/fileIndex.ts";
 import type { ChatMessage } from "../history.ts";
+import type { ResolvedConversation } from "../conversationContext.ts";
 import { CURRENT_DATE, formatDisplayDate, resolveTemporalState, type TemporalFact } from "../temporal/temporalFacts.ts";
 import { identityProfile } from "../knowledge/identityProfile.ts";
 import { calculateAge } from "../retrieval/age.ts";
@@ -69,13 +70,30 @@ export function buildSimpleSystemPrompt({
   userPrompt,
   recentConversation = [],
   knowledgeChunks = [],
+  conversationContext,
 }: {
   userPrompt: string;
   recentConversation?: ChatMessage[];
   knowledgeChunks?: KnowledgeChunk[];
+  conversationContext?: ResolvedConversation;
 }): BuiltPrompt {
   const parts = [PERSONA_PROMPT];
   if (recentConversation.length) parts.push("RECENT CONVERSATION:", formatConversation(recentConversation));
+  if (conversationContext) {
+    parts.push(
+      "CONVERSATION STATE:",
+      [
+        `ACTIVE PROJECT: ${conversationContext.activeProject?.name ?? "none"}`,
+        `REFERENCED PROJECTS: ${conversationContext.referencedProjects.map((project) => project.name).join(", ") || "none"}`,
+        conversationContext.pendingQuestion ? `PENDING QUESTION RECOVERED: ${conversationContext.pendingQuestion}` : "",
+        conversationContext.lastAssistantResponse ? `LAST ASSISTANT RESPONSE: ${conversationContext.lastAssistantResponse}` : "",
+        conversationContext.references.length
+          ? `RESOLVED REFERENCES: ${conversationContext.references.map((reference) => `${reference.phrase} -> ${reference.meaning}`).join(" | ")}`
+          : "",
+        "Treat this state as routing context. Prefer the user's explicit correction over entities mentioned only by the assistant.",
+      ].filter(Boolean).join("\n"),
+    );
+  }
   if (knowledgeChunks.length) {
     parts.push(
       "VERIFIED PERSONAL KNOWLEDGE:",

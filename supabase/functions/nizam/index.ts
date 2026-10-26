@@ -1,6 +1,7 @@
 // @ts-ignore
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { sanitizeHistory, type ChatMessage } from "./history.ts";
+import { resolveConversation } from "./conversationContext.ts";
 import { callOpenAIChat, streamOpenAIChat, type OpenAIMessage } from "./openaiClient.ts";
 import { buildSimpleSystemPrompt } from "./prompts/simplePromptBuilder.ts";
 import { resolveTurnResources } from "./resources/resourceResolver.ts";
@@ -95,8 +96,17 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
 
   if (!OPENAI_API_KEY) return jsonResponse({ error: "OpenAI API key is not configured" }, 500);
 
+  const conversation = resolveConversation(prompt, history);
+  const resolvedPrompt = conversation.resolvedQuery;
+  if (conversation.ambiguousReference) {
+    return jsonResponse({
+      reply: "Which project do you mean? Please name it so I can answer accurately.",
+      resources: [],
+    });
+  }
+
   const retrievalStartedAt = performance.now();
-  const retrieval = await retrieveLocalKeywordKnowledge(prompt, history.map((message) => message.content));
+  const retrieval = await retrieveLocalKeywordKnowledge(resolvedPrompt, history.map((message) => message.content));
   addPerformanceStage(performanceTrace, "retrievalMs", retrievalStartedAt);
   performanceTrace.stages.embeddingMs = 0;
   performanceTrace.stages.keywordSearchMs = performanceTrace.stages.retrievalMs;
@@ -104,23 +114,29 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   logPipelineDebug(requestId, "router", { resolvedProjects: retrieval.projects, detectedIntent: retrieval.intent });
 
   const promptStartedAt = performance.now();
-  const builtPrompt = buildSimpleSystemPrompt({ userPrompt: prompt, recentConversation: history, knowledgeChunks: retrieval.chunks });
+  const builtPrompt = buildSimpleSystemPrompt({
+    userPrompt: resolvedPrompt,
+    recentConversation: history,
+    knowledgeChunks: retrieval.chunks,
+    conversationContext: conversation,
+  });
   addPerformanceStage(performanceTrace, "promptAssemblyMs", promptStartedAt);
   logPipelineDebug(requestId, "final_generation_context", {
     historyMessages: history.length,
     retrievedIds: retrieval.chunks.map((chunk) => chunk.id),
     estimatedTokens: builtPrompt.estimatedTokens,
     contextSizeChars: builtPrompt.systemPrompt.length,
-    resolvedProjects: retrieval.projects.map((project) => project.name),
+    resolvedProjects: conversation.referencedProjects.map((project) => project.name),
     detectedIntent: retrieval.intent,
   });
 
   const messages: OpenAIMessage[] = [
     { role: "system", content: builtPrompt.systemPrompt },
-    { role: "user", content: prompt },
+    ...history,
+    { role: "user", content: resolvedPrompt },
   ];
   const resources = resolveTurnResources(
-    prompt,
+    resolvedPrompt,
     history.map((message) => message.content),
     retrieval.chunks,
   ).slice(0, 4);
