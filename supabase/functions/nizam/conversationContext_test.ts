@@ -19,6 +19,48 @@ Deno.test("resolves a pronoun to the active project while retaining the comparis
   assertEquals(result.referencedProjects.map((project) => project.name), ["FormFit", "FindMyRecipe"]);
 });
 
+Deno.test("merges short factual refinements with the original question", () => {
+  const result = resolveConversation("recent one", turns(
+    ["user", 'Which movie features the dialogue "Wafadari hamare khoon mein hai"?'],
+    ["assistant", "The dialogue is from Sholay."],
+  ));
+  assert(result.contextDependent);
+  assert(result.resolvedQuery.includes("Which movie features"));
+  assert(result.resolvedQuery.includes("Follow-up refinement: recent one"));
+  assert(result.resolvedQuery.includes("not verified evidence"));
+});
+
+Deno.test("cleared history does not resolve a refinement to an old question", () => {
+  const result = resolveConversation("recent one", []);
+  assertEquals(result.contextDependent, false);
+  assertEquals(result.resolvedQuery, "recent one");
+});
+
+Deno.test("project refinements preserve the active app context", () => {
+  const result = resolveConversation("the newer app", turns(
+    ["user", "Tell me about FindMyRecipe."],
+    ["assistant", "FindMyRecipe is the recipe application."],
+  ));
+  assert(result.contextDependent);
+  assert(result.resolvedQuery.includes("Tell me about FindMyRecipe"));
+  assert(result.resolvedQuery.includes("the newer app"));
+});
+
+Deno.test("resolves resource and media follow-ups against the active subject", () => {
+  const project = resolveConversation("give me its live link", turns(
+    ["user", "Tell me about SonicBridge."],
+    ["assistant", "SonicBridge is the local-network audio project."],
+  ));
+  assertEquals(project.resolvedQuery, "give me SonicBridge live link");
+
+  const movie = resolveConversation("show its poster", turns(
+    ["user", "Which movie features this dialogue?"],
+    ["assistant", "The previous answer was uncertain."],
+  ));
+  assert(movie.contextDependent);
+  assert(movie.resolvedQuery.includes("Which movie features this dialogue?"));
+});
+
 Deno.test("correction recovers the unanswered relationship question", () => {
   const result = resolveConversation("No, FormFit.", turns(
     ["user", "Why FormFit?"],

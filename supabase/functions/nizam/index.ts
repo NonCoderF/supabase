@@ -8,6 +8,7 @@ import { resolveTurnResources } from "./resources/resourceResolver.ts";
 import { identityProfile } from "./knowledge/identityProfile.ts";
 import { retrieveLocalKeywordKnowledge } from "./retrieval/localKeywordRetriever.ts";
 import { addPerformanceStage, createPerformanceTrace, createPipelineRequestId, logPerformanceTrace, logPipelineDebug } from "./debug/pipelineDebug.ts";
+import { formatExternalSearchContext, searchGoogle } from "./externalSearch.ts";
 
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
 const DIGITAL_NIZAM_DEBUG_TOKEN = Deno.env.get("DIGITAL_NIZAM_DEBUG_TOKEN");
@@ -31,6 +32,14 @@ const containsAffirmativeHistoricalClaim = (answer: string): boolean =>
   /\bi (?:have |previously )?(?:built|worked on|used|implemented|integrated|developed|experienced|created|deployed)\b/i
     .test(answer) &&
   !/\bi (?:have not|haven't|did not|didn't|would|wouldn't)\b/i.test(answer);
+
+const needsExternalVerification = (query: string, hasProjectContext: boolean): boolean => {
+  if (hasProjectContext && !/\b(search|internet|online|source|verify|latest|current|recent|news)\b/i.test(query)) return false;
+  return /\b(search the internet|search online|look (it|this|that) up|latest|current|today|recent|newest|news|verify|source|fact.?check|which movie|which film|dialogue|quote|who invented|where was .* born|what year did|how many)\b/i.test(query);
+};
+
+const isImageFollowUp = (query: string): boolean =>
+  /\b(show|find|get|give|display|see|any)\b.*\b(poster|posters|image|images|picture|pictures|photo|photos|portrait|logo|cover)\b/i.test(query);
 
 const jsonResponse = (
   body: Record<string, unknown>,
@@ -94,8 +103,6 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
     });
   }
 
-  if (!OPENAI_API_KEY) return jsonResponse({ error: "OpenAI API key is not configured" }, 500);
-
   const conversation = resolveConversation(prompt, history);
   const resolvedPrompt = conversation.resolvedQuery;
   if (conversation.ambiguousReference) {
@@ -106,12 +113,35 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   }
 
   const retrievalStartedAt = performance.now();
-  const retrieval = await retrieveLocalKeywordKnowledge(resolvedPrompt, history.map((message) => message.content));
+  const retrieval = await retrieveLocalKeywordKnowledge(
+    resolvedPrompt,
+    history.map((message) => message.content),
+    { includePrivate: true },
+  );
   addPerformanceStage(performanceTrace, "retrievalMs", retrievalStartedAt);
   performanceTrace.stages.embeddingMs = 0;
   performanceTrace.stages.keywordSearchMs = performanceTrace.stages.retrievalMs;
   logPipelineDebug(requestId, "raw_retrieval_results", { query: retrieval.query, strategy: retrieval.strategy, results: retrieval.diagnostics });
   logPipelineDebug(requestId, "router", { resolvedProjects: retrieval.projects, detectedIntent: retrieval.intent });
+  if (!OPENAI_API_KEY) return jsonResponse({ error: "OpenAI API key is not configured" }, 500);
+
+  const factualSearchQuery = resolvedPrompt.replace(/\nThe previous assistant answer is context only and is not verified evidence\./i, "").trim();
+  const searchRequested = needsExternalVerification(factualSearchQuery, conversation.referencedProjects.length > 0);
+  const includeImages = isImageFollowUp(prompt) || isImageFollowUp(factualSearchQuery);
+  const externalSearch = searchRequested
+    ? await searchGoogle(factualSearchQuery, includeImages).catch((error) => {
+      logPipelineDebug(requestId, "external_search", { attempted: true, succeeded: false, error: error instanceof Error ? error.message : "unknown search error" });
+      return null;
+    })
+    : null;
+  if (searchRequested) {
+    logPipelineDebug(requestId, "external_search", {
+      attempted: true,
+      succeeded: Boolean(externalSearch),
+      evidenceCount: externalSearch?.sources.length ?? 0,
+      cached: externalSearch?.cached ?? false,
+    });
+  }
 
   const promptStartedAt = performance.now();
   const builtPrompt = buildSimpleSystemPrompt({
@@ -119,6 +149,11 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
     recentConversation: history,
     knowledgeChunks: retrieval.chunks,
     conversationContext: conversation,
+    externalSearchContext: externalSearch
+      ? formatExternalSearchContext(externalSearch)
+      : searchRequested
+      ? "No live external search evidence was available. Do not claim the question was verified."
+      : undefined,
   });
   addPerformanceStage(performanceTrace, "promptAssemblyMs", promptStartedAt);
   logPipelineDebug(requestId, "final_generation_context", {
@@ -161,7 +196,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
         const { done, value } = await reader.read();
         if (done) {
           addPerformanceStage(performanceTrace, "finalGenerationMs", generationStartedAt);
-          controller.enqueue(encoder.encode(`event: done\ndata: ${JSON.stringify({ resources })}\n\n`));
+          controller.enqueue(encoder.encode(`event: done\ndata: ${JSON.stringify({ resources, sources: externalSearch?.sources ?? [], media: externalSearch?.media ?? [], verification: externalSearch ? { status: externalSearch.evidenceStatus, provider: externalSearch.provider, cached: externalSearch.cached } : null })}\n\n`));
           controller.close();
           logPerformanceTrace(requestId, performanceTrace, {
             stream: true,
@@ -206,6 +241,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
   const responsePayload = {
     reply: generated.message,
     resources,
+    ...(externalSearch ? { sources: externalSearch.sources, media: externalSearch.media, verification: { status: externalSearch.evidenceStatus, provider: externalSearch.provider, cached: externalSearch.cached } } : {}),
     ...(includeDebugTrace ? { debug: { requestId, retrieval, promptTokenEstimate: builtPrompt.estimatedTokens, llmCallCount: performanceTrace.llmCalls.length, embeddingCallCount: performanceTrace.embeddingCalls.length } } : {}),
   };
   const response = jsonResponse(responsePayload);

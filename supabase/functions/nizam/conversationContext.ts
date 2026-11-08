@@ -8,6 +8,7 @@ export type ConversationState = {
   pendingQuestion?: string;
   lastAssistantResponse?: string;
   ambiguousReference: boolean;
+  contextDependent: boolean;
 };
 
 export type ResolvedConversation = ConversationState & {
@@ -16,10 +17,11 @@ export type ResolvedConversation = ConversationState & {
   references: Array<{ phrase: string; meaning: string }>;
 };
 
-const CONTEXT_WORDS = /\b(it|this|that|the app|the project|both|them|their|these two|these apps|which one|the two|the first app|the second app|the previous one|the latter|the former)\b/i;
+const CONTEXT_WORDS = /\b(it|its|this|that|the app|the project|both|them|their|these two|these apps|which one|the two|the first app|the second app|the previous one|the latter|the former)\b/i;
 const PAIR_WORDS = /\b(both|them|their|these two|these apps|which one|the two|the first app|the second app|compare|comparison|connected|relationship|links?|why did you build them|and)\b/i;
 const CORRECTION = /^(?:no\b|nope\b|not that\b|that'?s not what i meant\b|i meant\b)\s*[,;:]?\s*(?:the\s+)?(.+?)\s*[.!?]?$/i;
 const QUESTION = /\?|\b(why|what|how|is|are|does|did|can|which|when|where)\b/i;
+const SHORT_REFINEMENT = /^(?:recent one|newer|not that one|latest|the (?:19|20)\d{2}(?: version| movie| one)?|another movie|another one|the newer app|the latest app|(?:show|give|get|find) (?:its|the) (?:live )?(?:poster|image|link))\.?$/i;
 
 const uniqueProjects = (projects: ProjectResolution[]): ProjectResolution[] => {
   const seen = new Set<string>();
@@ -35,11 +37,13 @@ const projectsMentionedChronologically = (history: ChatMessage[]): ProjectResolu
 const latestQuestion = (history: ChatMessage[]): string | undefined =>
   userTurns(history).slice().reverse().find((turn) => QUESTION.test(turn.content))?.content;
 
+export const isContextualRefinement = (query: string): boolean => SHORT_REFINEMENT.test(query.trim());
+
 const latestAssistant = (history: ChatMessage[]): string | undefined =>
   history.slice().reverse().find((message) => message.role === "assistant")?.content;
 
 const replaceSingularReference = (query: string, project: string): string =>
-  query.replace(/\b(it|this|that|the app|the project|the previous one|the latter|the former)\b/gi, project);
+  query.replace(/\b(it|its|this|that|the app|the project|the previous one|the latter|the former)\b/gi, project);
 
 const replacePairReference = (query: string, projects: ProjectResolution[]): string => {
   if (projects.length < 2) return query;
@@ -64,6 +68,9 @@ export const resolveConversation = (
   const hasContextReference = CONTEXT_WORDS.test(query);
   const hasPairReference = PAIR_WORDS.test(query);
   const pendingQuestion = correction ? latestQuestion(history) : undefined;
+  const refinementQuestion = isContextualRefinement(query)
+    ? latestQuestion(history) ?? userTurns(history).at(-1)?.content
+    : undefined;
 
   let referencedProjects: ProjectResolution[];
   if (corrected.length) {
@@ -91,6 +98,8 @@ export const resolveConversation = (
   let resolvedQuery = query;
   if (correction && corrected[0] && pendingQuestion) {
     resolvedQuery = replaceSingularReference(pendingQuestion, corrected[0].name);
+  } else if (refinementQuestion) {
+    resolvedQuery = `${refinementQuestion}\nFollow-up refinement: ${query.trim()}\nThe previous assistant answer is context only and is not verified evidence.`;
   } else {
     if (activeProject && hasContextReference) {
       resolvedQuery = replaceSingularReference(query, activeProject.name);
@@ -113,6 +122,7 @@ export const resolveConversation = (
     pendingQuestion,
     lastAssistantResponse: latestAssistant(history),
     ambiguousReference: isAmbiguous,
+    contextDependent: Boolean(refinementQuestion || correction || hasContextReference || hasPairReference),
     references: [
       ...(corrected[0] ? [{ phrase: correction?.[1] ?? "correction", meaning: corrected[0].name }] : []),
       ...referencedProjects.slice(0, 2).map((project) => ({ phrase: "conversation entity", meaning: project.name })),

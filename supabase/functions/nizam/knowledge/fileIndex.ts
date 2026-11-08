@@ -51,8 +51,8 @@ export const retrieveKnowledgeChunks = async (
 ): Promise<KnowledgeChunk[]> => {
   const chunks = await buildKnowledgeIndex();
   const searchText = [query, ...expandedTerms].join(" ");
-  const normalized = normalizeQuery(searchText);
-  const queryTokens = new Set(tokenize(searchText));
+  const normalized = normalizeQuery(searchText).replace(/[.,!?;:]+/g, " ").replace(/\s+/g, " ").trim();
+  const queryTokens = new Set(tokenize(searchText).map((token) => token.replace(/[.,!?;:]+$/g, "")));
   const temporalIntent = detectTemporalIntent(query);
 
   const ranked = chunks

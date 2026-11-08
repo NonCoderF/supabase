@@ -5,6 +5,8 @@ export type KnowledgeType =
   | "preference"
   | "fact";
 
+export type MemoryVisibility = "public" | "private" | "restricted";
+
 export type KnowledgeRelationship = {
   relationship: "inspired_by" | "related_to";
   source: string;
@@ -24,6 +26,7 @@ export interface KnowledgeRecord {
   topics: string[];
   keywords: string[];
   verified: true;
+  visibility?: MemoryVisibility;
   priority?: number;
   relationships?: KnowledgeRelationship[];
 }

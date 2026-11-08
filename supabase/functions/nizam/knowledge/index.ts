@@ -5,6 +5,7 @@ import { projectKnowledge } from "./projectKnowledge.ts";
 import type { KnowledgeRecord } from "./types.ts";
 import { writingKnowledge } from "./writingKnowledge.ts";
 import { reactNativeKnowledge } from "./reactNativeKnowledge.ts";
+import { PUBLIC_PERSONAL_LIFE_MEMORIES } from "./personal-life.ts";
 
 export const CORE_KNOWLEDGE_IDS = [
   "projects-2", // Adaptive Exercise Recognition
@@ -27,6 +28,7 @@ export const NIZAM_KNOWLEDGE: KnowledgeRecord[] = [
   ...writingKnowledge,
   ...personaKnowledge,
   ...reactNativeKnowledge,
+  ...PUBLIC_PERSONAL_LIFE_MEMORIES,
 ];
 
 validateKnowledge(NIZAM_KNOWLEDGE);

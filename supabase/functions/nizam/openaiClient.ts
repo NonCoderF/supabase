@@ -1,4 +1,5 @@
 import type { ChatMessage } from "./history.ts";
+import { API_URLS } from "./urls.ts";
 
 export type OpenAIMessage = ChatMessage | {
   role: "system";
@@ -32,7 +33,7 @@ export const callOpenAIChat = async (
   };
   metrics?.llmCalls?.push(call);
   const openAIResponse = await fetch(
-    "https://api.openai.com/v1/chat/completions",
+    API_URLS.llm.openaiChatCompletions,
     {
       method: "POST",
       headers: {
@@ -84,7 +85,7 @@ export const streamOpenAIChat = async (
   };
   metrics?.llmCalls?.push(call);
   const response = await fetch(
-    "https://api.openai.com/v1/chat/completions",
+    API_URLS.llm.openaiChatCompletions,
     {
     method: "POST",
     headers: {

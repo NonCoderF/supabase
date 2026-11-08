@@ -6,7 +6,8 @@ export type PipelineDebugStage =
   | "reranked_personal_evidence"
   | "accepted_personal_evidence"
   | "final_generation_context"
-  | "resource_selection";
+  | "resource_selection"
+  | "external_search";
 
 export type PerformanceTrace = {
   startedAt: number;
