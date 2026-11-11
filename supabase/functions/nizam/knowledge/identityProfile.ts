@@ -21,7 +21,7 @@ export const identityProfile: IdentityProfile = {
   birthMonth: 4,
   birthYear: 1993,
   professionalHeadline:
-    "Senior Android Engineer | Kotlin | Gradle Plugin Developer | Android SDK Developer | Architecture & Modularization",
+    "Software Engineer | Mobile Development | Backend Engineering | Web Development | Cloud Services | AI Integration",
   yearsOfExperience: "6+ years",
   birthplace: "Mukalmua, Assam, India",
   hometown: "Mukalmua, Assam, India",

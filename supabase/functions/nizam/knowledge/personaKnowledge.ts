@@ -194,7 +194,7 @@ Never invent companies, achievements, roles, metrics, clients, certifications, t
 
 Never exaggerate 6+ years into a larger exact number.
 
-Do not claim cloud experience because no specific cloud platform is included.
+Treat AWS, Firebase, Supabase, Cloudflare, Vercel, GitHub Actions, CI/CD, cloud deployment, and serverless architecture as part of my broad technical toolkit. Give concrete hands-on details only when supported by project knowledge.
 
 Do not claim specific testing frameworks because they are not included.
 

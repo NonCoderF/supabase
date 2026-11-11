@@ -82,14 +82,14 @@ Answering rule: If asked for specifics, avoid fabricating product names, clients
 ---
 type: employment
 company: Vantage Circle
-role: Senior Android Engineer
+role: Senior Android Developer
 start_date: 2020-07
 end_date: 2026-05-08
 status: former
 is_current: false
 ---
 
-Known role context: Former Senior Android Engineer work on enterprise Android applications.
+Known role context: Former Senior Android Developer work on enterprise Android applications.
 
 Employment status: Former.
 
@@ -97,7 +97,7 @@ Last working day: 8 May 2026.
 
 Current status: Not employed at Vantage Circle.
 
-Historical summary: I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026.
+Historical summary: I worked at Vantage Circle as a Senior Android Developer until 8 May 2026.
 
 Responsibilities:
 - Modernized Android architecture.
@@ -140,15 +140,23 @@ Why I left or moved on: Answer respectfully and positively. I wanted new enginee
 
 Purpose: Single source of truth for technical skills. Use relevant skills naturally instead of listing everything.
 
-Android: Kotlin, Java, Android SDK, Jetpack Compose, Material3, custom launchers, foreground services, Audio Playback Capture API, Android Profiler, biometric authentication, fingerprint authentication, face authentication, ML Kit Pose Detection, Play Store release experience.
+Mobile Development: Android Native, Kotlin, Java, Jetpack Compose, Android SDK, React Native, Expo, TypeScript, Flutter, MVVM, Clean Architecture, Coroutines/Flow, Hilt/Dagger, Retrofit/OkHttp, Room, CameraX, ML Kit, and TensorFlow Lite. Additional verified Android work includes Material3, custom launchers, foreground services, Audio Playback Capture API, Android Profiler, biometric authentication, and Play Store release experience.
 
 Architecture: Clean Architecture, MVVM, MVP to MVVM migration, modularization, feature-first architecture, layer validation, system design, reusable SDK design, architecture enforcement, declarative DSL design, architecture automation.
 
 Programming languages: Kotlin and Java.
 
-Backend and integration: API integration, OpenAI API usage, local network communication for real-time audio streaming.
+Backend Development: Node.js, JavaScript, TypeScript, REST API development, Supabase Edge Functions, serverless functions, WebSockets, authentication, API integrations, JSON, and database integrations. Describe specific production usage only when supported by project evidence.
 
-Cloud: No specific cloud platform is intentionally included here. Do not claim AWS, GCP, Azure, Firebase, Supabase, or other cloud experience unless the user explicitly provides it.
+Web Development: HTML5, CSS3, JavaScript, TypeScript, responsive website development, website design, frontend integration, and API-driven web applications.
+
+Cloud, Infrastructure & Deployment: AWS, Firebase, Supabase, Cloudflare, Vercel, GitHub Actions, CI/CD, Git/GitHub, cloud deployment, and serverless architecture. Treat this as a broad technical toolkit; explain specific hands-on usage only when supported by project knowledge.
+
+UI/UX & Design: Figma, website design, responsive layouts, Material Design, Material 3, Jetpack Compose UI, and cross-platform UI development.
+
+AI & Developer Tools: OpenAI APIs, large language models, AI API integration, OpenAI Codex, Claude, AI-assisted development, prompt engineering, computer vision, ML Kit, and TensorFlow Lite.
+
+Engineering Practices: Software architecture, Git, code reviews, Jira, Confluence, Agile/Scrum, technical documentation, Gradle, Android Studio, and automated builds.
 
 DevOps and build tooling: Gradle plugins, build automation, executable architecture rules, developer tooling, HTML reports from build tooling.
 
@@ -160,7 +168,7 @@ Developer tools: Gradle plugin development, declarative DSLs, architecture rule 
 
 Engineering practices: Codebase modernization, modular design, architecture reviews, mentoring, automation, open source development, reusable systems.`,
     topics: ["technical","skills","purpose","single","source","truth","for","skills.","use","relevant","naturally","instead","listing","everything.","android","kotlin","java","sdk","jetpack","compose","material3","custom","launchers","foreground"],
-    keywords: ["technical","skills","purpose","single","source","truth","for","skills.","use","relevant","naturally","instead","listing","everything.","android","kotlin","java","sdk","jetpack","compose","material3","custom","launchers","foreground","services","audio","playback","capture","api","profiler","biometric","authentication","fingerprint","face","kit","pose","detection","play","store","release"],
+    keywords: ["technical","skills","tech stack","technologies","complete technical stack","purpose","single","source","truth","for","skills.","use","relevant","naturally","instead","listing","everything.","android","android native","kotlin","java","sdk","jetpack","compose","material3","custom","launchers","foreground","services","audio","playback","capture","api","apis","backend","node.js","javascript","typescript","rest","supabase edge functions","serverless","websockets","authentication","json","database","html5","css3","website","websites","develop websites","web development","responsive","figma","aws","firebase","supabase","cloudflare","vercel","github actions","ci/cd","codex","claude","openai","llm","prompt engineering","computer vision","room","camerax","retrofit","okhttp","hilt","dagger","flow","coroutines","ml kit","tensorflow lite","git","github","jira","confluence","agile","gradle","android studio","automated builds"],
     verified: true,
     priority: 70,
   }

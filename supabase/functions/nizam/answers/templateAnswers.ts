@@ -21,7 +21,7 @@ export const getSpecialityAnswer = (query: string): TemplateAnswer | null => {
 
   return {
     reply:
-      "My speciality is mobile application development across React Native, native Android, and Flutter. I am a native Android engineer by professional depth, with Kotlin, Jetpack Compose, architecture, performance, and developer tooling experience. My core idea is to use React Native where it fits the product and cross-platform needs, native Android when deep platform control or Android-specific performance matters, and Flutter when its Dart and widget ecosystem are the better fit. I also build practical React Native applications whenever that is the right product decision.",
+      "I am a Software Engineer specializing in mobile development, backend engineering, web development, cloud services, and AI integration. Native Android with Kotlin and Jetpack Compose is my strongest professional specialization, complemented by React Native, APIs, serverless functions, web technologies, cloud deployment, and AI-powered applications.",
     resources: [
       { type: "skills", id: "android", title: "Android Engineering" },
       { type: "skills", id: "architecture", title: "Architecture" },

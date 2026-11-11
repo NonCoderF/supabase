@@ -44,7 +44,7 @@ export const TEMPORAL_FACTS: TemporalFact[] = [
   {
     subject: "Nizamuddin Ali Ahmed",
     predicate: "employment",
-    value: "Vantage Circle | Senior Android Engineer",
+    value: "Vantage Circle | Senior Android Developer",
     startDate: "2020-07",
     endDate: VANTAGE_CIRCLE_LAST_WORKING_DAY,
     status: "former",

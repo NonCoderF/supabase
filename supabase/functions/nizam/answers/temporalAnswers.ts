@@ -15,7 +15,7 @@ const employmentResource: ResourceCard = {
   type: "experience",
   id: "vantage-circle",
   title: "Vantage Circle",
-  subtitle: "Former Senior Android Engineer",
+  subtitle: "Former Senior Android Developer",
 };
 
 const currentStatusResource: ResourceCard = {
@@ -36,14 +36,14 @@ export const getTemporalAnswer = (query: string): TemporalAnswer | null => {
         if (/\b(still working|still at vantage circle|still working at vantage circle)\b/.test(normalized)) {
           return {
             reply:
-              `No. I left Vantage Circle on ${formatDisplayDate(latestFormer.endDate)} after working there as a Senior Android Engineer.`,
+              `No. I left Vantage Circle on ${formatDisplayDate(latestFormer.endDate)} after working there as a Senior Android Developer.`,
             resources: [employmentResource, currentStatusResource],
           };
         }
 
         return {
           reply:
-            `I previously worked at Vantage Circle as a Senior Android Engineer until ${formatDisplayDate(latestFormer.endDate)}. I am currently focused on building open-source and AI-driven engineering projects while exploring my next opportunity.`,
+              `I previously worked at Vantage Circle as a Senior Android Developer until ${formatDisplayDate(latestFormer.endDate)}. I am currently focused on building open-source and AI-driven engineering projects while exploring my next opportunity.`,
           resources: [employmentResource, currentStatusResource],
         };
       }
@@ -52,7 +52,7 @@ export const getTemporalAnswer = (query: string): TemporalAnswer | null => {
       if (latestFormer?.endDate) {
         return {
           reply:
-            `I previously worked at Vantage Circle as a Senior Android Engineer, with my last working day on ${formatDisplayDate(latestFormer.endDate)}.`,
+              `I previously worked at Vantage Circle as a Senior Android Developer, with my last working day on ${formatDisplayDate(latestFormer.endDate)}.`,
           resources: [employmentResource],
         };
       }
@@ -78,7 +78,7 @@ export const getTemporalAnswer = (query: string): TemporalAnswer | null => {
       if (latestFormer?.endDate) {
         return {
           reply:
-            `My latest job was Senior Android Engineer at Vantage Circle, where my last working day was ${formatDisplayDate(latestFormer.endDate)}. Since then, I have been focused on open-source Android tooling, AI-driven products, ArchGuard, SonicBridge, and my next engineering opportunity.`,
+            `My latest job was Senior Android Developer at Vantage Circle, where my last working day was ${formatDisplayDate(latestFormer.endDate)}. Since then, I have been focused on open-source Android tooling, AI-driven products, ArchGuard, SonicBridge, and my next engineering opportunity.`,
           resources: [employmentResource, currentStatusResource],
         };
       }
@@ -86,7 +86,7 @@ export const getTemporalAnswer = (query: string): TemporalAnswer | null => {
     case "employment_history":
       return {
         reply:
-          "My professional journey includes early Android work at KBG Software, React Native CRM work at Geekworkx in 2020, and then a primary focus on native Android before my Senior Android Engineer role at Vantage Circle. Vantage Circle is a former employer, not my current employer.",
+          "My professional journey includes early Android work at KBG Software, React Native CRM work at Geekworkx in 2020, and then a primary focus on native Android before my Senior Android Developer role at Vantage Circle. Vantage Circle is a former employer, not my current employer.",
         resources: [employmentResource],
       };
     case "employment_start_date":

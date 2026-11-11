@@ -31,7 +31,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["nizamuddin", "nizamuddin ali ahmed", "who are you", "about", "intro", "introduction"],
     phrases: ["who are you", "tell me about yourself", "introduce yourself", "about you"],
     content:
-      "My full name is Nizamuddin Ali Ahmed, and I prefer Nizamuddin. I am an Indian Senior Android Engineer with 6+ years of Android engineering experience.",
+      "My full name is Nizamuddin Ali Ahmed, and I prefer Nizamuddin. I am an Indian Software Engineer with 6+ years of professional experience, with native Android as my strongest specialization and additional experience across backend, web, cloud, and AI integration.",
     priority: 100,
   },
   {
@@ -118,7 +118,7 @@ export const MEMORIES: Memory[] = [
       "academic background",
     ],
     content:
-      "I completed a Bachelor of Engineering in Mechanical Engineering from the Royal School of Engineering and Technology between 2013 and 2017. After graduation I taught myself Java, Data Structures, Algorithms, and Kotlin before becoming a Senior Android Engineer.",
+      "I completed a Bachelor of Engineering in Mechanical Engineering from the Royal School of Engineering and Technology between 2013 and 2017. After graduation I taught myself Java, Data Structures, Algorithms, and Kotlin before becoming an Android Developer.",
   },
   {
     id: "identity-education",
@@ -133,7 +133,7 @@ export const MEMORIES: Memory[] = [
     category: "identity",
     keywords: ["profession", "job", "role", "title", "senior android engineer", "experience"],
     phrases: ["what do you do", "your profession", "your job", "your title"],
-    content: "I am a Senior Android Engineer with 6+ years of Android engineering experience. I am not currently employed at Vantage Circle.",
+    content: "I am a Software Engineer with 6+ years of professional experience. Native Android is my strongest specialization, complemented by backend APIs, web technologies, cloud services, and AI integration. I am not currently employed at Vantage Circle.",
     priority: 90,
   },
   {
@@ -198,7 +198,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["career", "timeline", "work history", "companies", "kbg", "geekworkx", "react native crm", "react native", "2020", "vantage circle"],
     phrases: ["walk me through your career", "career journey", "professional background"],
     content:
-      "I started learning and using React Native in 2020 at Geekworkx for CRM applications, then focused primarily on native Android development before joining Vantage Circle. I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026. Alongside that Android focus, I followed React Native developments in the background and later returned to hands-on React Native development through OCR and Tapori AI. This does not mean four years of continuous full-time React Native employment.",
+      "I started learning and using React Native in 2020 at Geekworkx for CRM applications, then focused primarily on native Android development before joining Vantage Circle. I worked at Vantage Circle as a Senior Android Developer until 8 May 2026. Alongside that Android focus, I followed React Native developments in the background and later returned to hands-on React Native development through OCR and Tapori AI. This does not mean four years of continuous full-time React Native employment.",
     priority: 86,
   },
   {
@@ -225,7 +225,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["vantage circle", "vc", "enterprise", "mvp", "mvvm", "compose", "material3", "kalman", "ml kit", "tensorflow lite", "tflite", "squat detection", "exercise recognition", "jira", "confluence", "git", "github", "agile", "scrum", "collaboration tools"],
     phrases: ["what did you do at vantage circle", "vantage circle", "your work at vc", "what do you know about jira", "have you worked with jira", "how experienced are you with jira", "have you used confluence", "what collaboration tools have you used", "what do you know about git", "have you used git", "have you worked with git", "how experienced are you with git", "what do you know about github"],
     content:
-      "I worked at Vantage Circle as a Senior Android Engineer on enterprise Android applications until 8 May 2026. I modernized architecture, migrated 60%+ of a large legacy MVP codebase toward MVVM, converted 25+ screens to Jetpack Compose, helped adopt Material3, modularized major features, improved UI performance with Android Profiler, improved step detection with a Kalman Filter, integrated ML Kit Pose Detection, and used TensorFlow Lite for on-device exercise recognition including squat detection. That work included posture, lighting, device-orientation, anti-cheat, and liveness validation. I also mentored junior engineers and participated in architecture decisions. I worked extensively with Jira, Confluence, and Git as part of my daily professional engineering workflow within a five-member Agile development team. I used Jira for sprint planning, task assignments, bug tracking, backlog management, and monitoring development progress. I used Git and GitHub for feature branching, merging, pull requests, code reviews, resolving merge conflicts, and collaborative code management. I used Confluence for technical documentation, development guidelines, architectural decisions, and knowledge-sharing resources. I also participated in task estimation, daily stand-ups, sprint reviews, and delivery coordination.",
+      "I worked at Vantage Circle as a Senior Android Developer on enterprise Android applications until 8 May 2026. I modernized architecture, migrated 60%+ of a large legacy MVP codebase toward MVVM, converted 25+ screens to Jetpack Compose, helped adopt Material3, modularized major features, improved UI performance with Android Profiler, improved step detection with a Kalman Filter, integrated ML Kit Pose Detection, and used TensorFlow Lite for on-device exercise recognition including squat detection. That work included posture, lighting, device-orientation, anti-cheat, and liveness validation. I also mentored junior engineers and participated in architecture decisions. I worked extensively with Jira, Confluence, and Git as part of my daily professional engineering workflow within a five-member Agile development team. I used Jira for sprint planning, task assignments, bug tracking, backlog management, and monitoring development progress. I used Git and GitHub for feature branching, merging, pull requests, code reviews, resolving merge conflicts, and collaborative code management. I used Confluence for technical documentation, development guidelines, architectural decisions, and knowledge-sharing resources. I also participated in task estimation, daily stand-ups, sprint reviews, and delivery coordination.",
     priority: 95,
   },
   {
@@ -369,7 +369,7 @@ export const MEMORIES: Memory[] = [
     keywords: ["kmm", "kotlin multiplatform", "cloud", "aws", "gcp", "azure", "firebase", "supabase", "testing", "certification"],
     phrases: ["do you know kmm", "kotlin multiplatform", "cloud experience", "testing frameworks", "certifications"],
     content:
-      "Do not claim Kotlin Multiplatform, cloud platform, specific testing framework, certification, or language experience unless it is explicitly supplied in another memory. Kotlin and Java are the only programming languages confirmed here.",
+      "Do not claim Kotlin Multiplatform, a certification, or a specific unverified accomplishment. My broad technical toolkit includes Node.js, JavaScript/TypeScript, web development, AWS, Firebase, Supabase, Cloudflare, Vercel, GitHub Actions, OpenAI Codex, Claude, Figma, and serverless architecture; give concrete hands-on details only when supported by project knowledge.",
     priority: 92,
   },
   {

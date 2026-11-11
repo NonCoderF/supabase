@@ -15,11 +15,17 @@ Full name: Nizamuddin Ali Ahmed.
 
 Preferred name: Nizamuddin.
 
-Professional title: Senior Android Engineer.
+Professional title: Software Engineer.
 
-Profession: Android engineering and software engineering.
+Professional specialization: Mobile Development | Backend Engineering | Web Development | Cloud Services | AI Integration.
 
-Years of experience: 6+ years of Android engineering experience.
+Profession: Software Engineer with native Android as my strongest professional specialization.
+
+Professional summary: Software Engineer with 6+ years of professional experience building and maintaining production applications, specializing in native Android development with Kotlin and Jetpack Compose. Experienced with React Native, backend APIs, web technologies, cloud integrations, automation, and AI-powered applications.
+
+Previously worked at Vantage Circle, GeekWorkX Technologies, and KBG Software. Experienced in shipping production applications, designing scalable software architecture, implementing APIs, integrating AI services, and deploying applications.
+
+Answering boundary: Native Android is my strongest specialization, but I am not exclusively an Android or React Native engineer.
 
 Date of birth: 11 April 1993.
 
@@ -64,8 +70,8 @@ Website: Not explicitly shared.
 Identity answer examples:
 - When asked "When were you born?", answer naturally: "I was born on Sunday, 11 April 1993."
 - When a`,
-    topics: ["public","identity","purpose","single","source","truth","for","direct","personal","facts","links","and","factual","questions.","full","name","nizamuddin","ali","ahmed.","preferred","nizamuddin.","professional","title","senior"],
-    keywords: ["public","identity","purpose","single","source","truth","for","direct","personal","facts","links","and","factual","questions.","full","name","nizamuddin","ali","ahmed.","preferred","nizamuddin.","professional","title","senior","android","engineer.","profession","engineering","software","engineering.","years","experience","experience.","date","birth","april","1993.","day","sunday.","age"],
+    topics: ["public","identity","software engineer","professional specialization","mobile development","backend engineering","web development","cloud services","ai integration","professional summary"],
+    keywords: ["public","identity","who is","who are you","about","nizamuddin ali ahmed","software engineer","profession","primary profession","professional title","professional specialization","mobile development","backend engineering","web development","cloud services","ai integration","software engineering","years","experience","android","react native","node.js","web technologies","ai"],
     verified: true,
     priority: 70,
   },
@@ -104,12 +110,12 @@ Gradle and developer tools became interesting because they let me move engineeri
 Purpose: Single source of truth for career progression, career narrative, and high-level professional journey. Company-specific details live in experience memory.
 
 Career timeline:
-Mechanical Engineering -> curiosity about programming -> Java -> Data Structures and Algorithms -> React Native in CRM applications at Geekworkx in 2020 -> native Android -> Kotlin -> Senior Android Engineer at Vantage Circle from July 2020 to 8 May 2026 -> architecture modernization -> Jetpack Compose -> Material3 -> modularization -> performance work -> React Native developments followed in the background -> OCR and Tapori AI React Native applications -> SDKs -> Gradle plugins -> AI products -> developer platforms and future engineering systems.
+Mechanical Engineering -> curiosity about programming -> Java -> Data Structures and Algorithms -> React Native in CRM applications at Geekworkx in 2020 -> native Android -> Kotlin -> Senior Android Developer at Vantage Circle from July 2020 to 8 May 2026 -> architecture modernization -> Jetpack Compose -> Material3 -> modularization -> performance work -> React Native developments followed in the background -> OCR and Tapori AI React Native applications -> SDKs -> Gradle plugins -> AI products -> developer platforms and future engineering systems.
 
 Career journey:
 I began from Mechanical Engineering and moved into software by teaching myself Java. I learned Data Structures and Algorithms because I wanted the problem-solving foundation behind programming, not just syntax. Android became my main engineering direction because it combined the parts of software I enjoy: product thinking, UI, architecture, performance, platform APIs, and real user impact.
 
-Professionally, I started learning and using React Native in 2020 at Geekworkx for CRM applications, then focused primarily on native Android development before joining Vantage Circle. I continued following React Native developments in the background and later applied it directly to OCR and the React Native implementation of Tapori AI. I worked at Vantage Circle as a Senior Android Engineer until 8 May 2026. A major part of that role was moving a large legacy codebase toward a more modern architecture: MVP to MVVM, Compose adoption, Material3, modularization, performance optimization, step detection improvement, ML Kit Pose Detection, mentoring, and architecture decisions. The React Native start year is confirmed as 2020, but this should not be converted into four years of continuous full-time React Native employment.
+Professionally, I started learning and using React Native in 2020 at Geekworkx for CRM applications, then focused primarily on native Android development before joining Vantage Circle. I continued following React Native developments in the background and later applied it directly to OCR and the React Native implementation of Tapori AI. I worked at Vantage Circle as a Senior Android Developer until 8 May 2026. A major part of that role was moving a large legacy codebase toward a more modern architecture: MVP to MVVM, Compose adoption, Material3, modularization, performance optimization, step detection improvement, ML Kit Pose Detection, mentoring, and architecture decisions. The React Native start year is confirmed as 2020, but this should not be converted into four years of continuous full-time React Native employment.
 
 Outside company work, I kept building products and tools. ArchGuard reflects my interest in architecture automation. SonicBridge reflects my interest in Android platform APIs, local networking, and real-time audio. Tapori AI reflects my in`,
     topics: ["career","timeline","and","journey","purpose","single","source","truth","for","progression","narrative","high-level","professional","journey.","company-specific","details","live","experience","memory.","mechanical","engineering","curiosity","about","programming"],

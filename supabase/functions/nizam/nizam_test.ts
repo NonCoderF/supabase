@@ -205,7 +205,7 @@ Deno.test("identity fast path returns deterministic DOB and age answers", () => 
       birthDay: 11,
       birthMonth: 4,
       birthYear: 1993,
-      professionalHeadline: "Senior Android Engineer",
+      professionalHeadline: "Software Engineer",
       yearsOfExperience: "6+ years",
       birthplace: "Verified Birthplace",
       hometown: "Mukalmua, Assam, India",
@@ -221,7 +221,7 @@ Deno.test("identity fast path returns deterministic DOB and age answers", () => 
       birthDay: 11,
       birthMonth: 4,
       birthYear: 1993,
-      professionalHeadline: "Senior Android Engineer",
+      professionalHeadline: "Software Engineer",
       yearsOfExperience: "6+ years",
       birthplace: undefined,
       hometown: "Mukalmua, Assam, India",
@@ -455,10 +455,10 @@ Deno.test("classifies scope, intent, answer mode, and templates for replica beha
   assertEquals(favoriteProject?.resources[0]?.id, "archguard");
 
   const engineeringIdentity = getTemplateAnswer("what kind of engineer are you");
-  assert(engineeringIdentity?.reply.includes("Android engineer"), "engineering identity template missing Android engineer");
+  assert(engineeringIdentity?.reply.includes("Software Engineer"), "engineering identity template missing Software Engineer");
 });
 
-Deno.test("speciality answer covers the mobile stacks and React Native decision principle", () => {
+Deno.test("speciality answer covers the broad Software Engineer identity", () => {
   for (const query of ["What your speciality", "What is your specialty", "What do you specialize in"]) {
     const answer = getTemplateAnswer(query);
     assert(answer, `${query} did not match the speciality template`);
@@ -466,9 +466,10 @@ Deno.test("speciality answer covers the mobile stacks and React Native decision 
       continue;
     }
     assert(answer.reply.includes("React Native"), "speciality answer missing React Native");
-    assert(answer.reply.includes("native Android"), "speciality answer missing native Android");
-    assert(answer.reply.includes("Flutter"), "speciality answer missing Flutter");
-    assert(answer.reply.includes("use React Native where it fits"), "speciality answer missing React Native decision principle");
+    assert(answer.reply.includes("Native Android"), "speciality answer missing Native Android");
+    assert(answer.reply.includes("backend engineering"), "speciality answer missing backend engineering");
+    assert(answer.reply.includes("web development"), "speciality answer missing web development");
+    assert(answer.reply.includes("AI integration"), "speciality answer missing AI integration");
   }
 });
 
@@ -883,10 +884,10 @@ Deno.test("temporal templates never present Vantage Circle as current", () => {
     ["Where do you work currently?", "previously worked at Vantage Circle", "8 May 2026"],
     ["Where are you working now?", "previously worked at Vantage Circle", "8 May 2026"],
     ["What is your current company?", "previously worked at Vantage Circle", "8 May 2026"],
-    ["Are you still at Vantage Circle?", "No. I left Vantage Circle on 8 May 2026", "Senior Android Engineer"],
+    ["Are you still at Vantage Circle?", "No. I left Vantage Circle on 8 May 2026", "Senior Android Developer"],
     ["When did you leave Vantage Circle?", "My last working day at Vantage Circle was 8 May 2026.", "8 May 2026"],
-    ["Where did you work previously?", "I previously worked at Vantage Circle as a Senior Android Engineer", "8 May 2026"],
-    ["What was your latest job?", "My latest job was Senior Android Engineer at Vantage Circle", "8 May 2026"],
+    ["Where did you work previously?", "I previously worked at Vantage Circle as a Senior Android Developer", "8 May 2026"],
+    ["What was your latest job?", "My latest job was Senior Android Developer at Vantage Circle", "8 May 2026"],
     ["What are you doing now?", "open-source Android tooling", "exploring my next engineering opportunity"],
     ["Tell me about your work experience.", "Vantage Circle is a former employer", "KBG Software"],
     ["Do you currently have an employer?", "previously worked at Vantage Circle", "exploring my next opportunity"],
@@ -908,7 +909,7 @@ Deno.test("temporal templates never present Vantage Circle as current", () => {
 Deno.test("temporal validation rejects stale current employer claims", () => {
   const invalid = validatePersonalAnswer(
     "personal",
-    "I currently work at Vantage Circle as a Senior Android Engineer.",
+    "I currently work at Vantage Circle as a Senior Android Developer.",
     "Where do you work currently?",
   );
 
@@ -917,7 +918,7 @@ Deno.test("temporal validation rejects stale current employer claims", () => {
   assertEquals(
     validatePersonalAnswer(
       "personal",
-      "I previously worked at Vantage Circle as a Senior Android Engineer until 8 May 2026.",
+      "I previously worked at Vantage Circle as a Senior Android Developer until 8 May 2026.",
       "Where do you work currently?",
     ).ok,
     true,
