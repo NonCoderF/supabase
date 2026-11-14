@@ -1,8 +1,13 @@
 import { assert, assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import { retrieveLocalKeywordKnowledge } from "./localKeywordRetriever.ts";
 import { detectKnowledgeIntent, resolveProjects } from "./projectResolver.ts";
+import { resolveConversation } from "../conversationContext.ts";
 
 const cases: Array<[string, string, string]> = [
+  ["Tell me about SentinelOps. What problem does it solve, what technologies does it use, and how does it relate to Nizamuddin's engineering experience?", "projects-15", "technology"],
+  ["SENTINEL OPS technology stack", "projects-15", "technology"],
+  ["What is the Infrastructure Reliability & Automated Recovery Platform?", "projects-15", "overview"],
+  ["Is the infrastructure reliability project completed?", "projects-15", "overview"],
   ["What technologies did you use for FormFit?", "projects-11", "technology"],
   ["FormFit tech stack?", "projects-11", "technology"],
   ["What is FormFit built with?", "projects-11", "technology"],
@@ -56,7 +61,7 @@ const cases: Array<[string, string, string]> = [
 ];
 
 Deno.test("project resolver covers the regression dataset", async () => {
-  assertEquals(cases.length, 50);
+  assertEquals(cases.length, 54);
   for (const [question, expectedId, expectedIntent] of cases) {
     const resolved = resolveProjects(question);
     if (expectedId) assertEquals(resolved[0]?.id, expectedId, question);
@@ -80,4 +85,44 @@ Deno.test("comparison resolves both named projects", async () => {
   assert(result.projects.some((project) => project.id === "projects-10"));
   assert(result.chunks.some((chunk) => chunk.id === "projects-11"));
   assert(result.chunks.some((chunk) => chunk.id === "projects-10"));
+});
+
+Deno.test("named project resolution is case, spacing, punctuation, and alias tolerant", () => {
+  for (const question of [
+    "SentinelOps",
+    "Sentinel Ops",
+    "sentinelops",
+    "Infrastructure Reliability & Automated Recovery Platform",
+    "infrastructure reliability project",
+  ]) {
+    assertEquals(resolveProjects(question)[0]?.id, "projects-15", question);
+  }
+  assertEquals(resolveProjects("UnknownProject").length, 0);
+});
+
+Deno.test("follow-up questions retain the explicitly named project", async () => {
+  const first = await retrieveLocalKeywordKnowledge("Tell me about SentinelOps.");
+  const followUp = await retrieveLocalKeywordKnowledge(
+    "What technologies does it use?",
+    ["Tell me about SentinelOps.", first.chunks[0]?.content ?? ""],
+  );
+  assertEquals(followUp.projects[0]?.id, "projects-15");
+  assertEquals(followUp.chunks[0]?.id, "projects-15");
+});
+
+Deno.test("conversation resolution does not clarify a named project and carries it across follow-ups", () => {
+  const first = resolveConversation(
+    "Tell me about SentinelOps. What problem does it solve, what technologies does it use, and how does it relate to my engineering experience?",
+    [],
+  );
+  assertEquals(first.ambiguousReference, false);
+  assertEquals(first.activeProject?.id, "projects-15");
+
+  const followUp = resolveConversation("How does it detect failures?", [
+    { role: "user", content: "Tell me about SentinelOps." },
+    { role: "assistant", content: "SentinelOps is an ongoing project." },
+  ]);
+  assertEquals(followUp.ambiguousReference, false);
+  assertEquals(followUp.activeProject?.id, "projects-15");
+  assert(followUp.resolvedQuery.toLowerCase().includes("sentinelops"));
 });

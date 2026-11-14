@@ -2,6 +2,35 @@ import type { KnowledgeRecord } from "./types.ts";
 
 export const projectKnowledge: KnowledgeRecord[] = [
   {
+    id: "projects-15",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "SentinelOps",
+    content: `## SentinelOps
+
+Type: Ongoing Independent Engineering Project.
+Description: Infrastructure Reliability & Automated Recovery Platform.
+Status: Under development. SentinelOps is not presented as completed, production-deployed, or available as a working demo.
+
+Purpose: A project designed to monitor infrastructure and services, detect operational failures, support incident diagnostics, and automate controlled recovery.
+
+Planned technology stack: Linux, Docker, Kubernetes, Helm, Apache Kafka, PostgreSQL, Prometheus, Grafana, Python, Bash, PowerShell, and GitHub Actions.
+
+Engineering connection: SentinelOps builds on my professional experience with production troubleshooting, performance optimization, CI/CD, automation, backend integrations, and real-time systems. Those are established engineering experience; the SentinelOps infrastructure stack and recovery capabilities are ongoing independent project work, not claims of completed Kubernetes administration or production deployment.
+
+Common questions:
+- What is SentinelOps? An ongoing infrastructure reliability and automated recovery platform project.
+- What problem does it solve? It is designed to detect service and infrastructure failures, preserve diagnostic context, and support controlled recovery workflows.
+- How does it detect failures? The planned scope combines service health monitoring, Docker and Kubernetes workload observability, Prometheus metrics, and event-driven incident processing with Apache Kafka. These are planned capabilities, not completed functionality.
+- Is SentinelOps completed? No. It is under development.
+- What technologies does it use? The planned stack is Linux, Docker, Kubernetes, Helm, Apache Kafka, PostgreSQL, Prometheus, Grafana, Python, Bash, PowerShell, and GitHub Actions.` ,
+    topics: ["sentinelops", "infrastructure reliability", "automated recovery", "observability", "incident detection", "sre"],
+    keywords: ["sentinelops", "sentinel ops", "infrastructure reliability", "automated recovery", "linux", "docker", "kubernetes", "helm", "apache kafka", "postgresql", "prometheus", "grafana", "python", "bash", "powershell", "github actions", "ongoing", "under development", "production troubleshooting", "real-time systems"],
+    verified: true,
+    priority: 110,
+  },
+  {
     id: "projects-1",
     source: "typescript:projects",
     category: "projects",

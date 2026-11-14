@@ -2,6 +2,35 @@ import type { KnowledgeRecord } from "./types.ts";
 
 export const projectKnowledge: KnowledgeRecord[] = [
   {
+    id: "projects-sentinelops",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "SentinelOps",
+    content: `## SentinelOps
+
+Status: Ongoing independent engineering project. SentinelOps is not completed or production-deployed.
+
+Purpose: Build an infrastructure reliability platform to monitor services, identify operational failures, collect diagnostic information, and support controlled automated recovery.
+
+Planned architecture and scope: Linux server and service health monitoring; Docker container and Kubernetes workload observability; event-driven incident processing with Apache Kafka; Prometheus metrics and Grafana visualization; automated diagnostics and recovery workflows using Python, Bash, and PowerShell; PostgreSQL incident history and diagnostic records; Kubernetes and Helm deployment management; CI/CD automation, operational runbooks, and secure service communication.
+
+Planned technology stack: Linux, Docker, Kubernetes, Helm, Apache Kafka, PostgreSQL, Prometheus, Grafana, Python, Bash, PowerShell, and GitHub Actions.
+
+Relationship to my experience: SentinelOps extends my production engineering background in troubleshooting, performance and reliability improvement, API and network integration diagnosis, CI/CD and release workflows, automation, and maintainable architecture. It is independent project work, not claimed professional Kubernetes or infrastructure administration experience.
+
+Common questions:
+- What is SentinelOps? An ongoing infrastructure reliability and automated recovery platform project.
+- What problem is it designed to solve? Detecting operational failures, preserving diagnostic context, and supporting controlled recovery workflows.
+- Is SentinelOps completed? No. It is ongoing, with the architecture and scope currently planned.
+- What is relevant to SRE? Production troubleshooting, incident investigation, performance work, automation, CI/CD, observability-oriented thinking, and maintainable systems design.
+- What is established professional experience versus project scope? Android and production application engineering are professional experience; SentinelOps technologies are planned independent project work unless explicitly marked otherwise.` ,
+    topics: ["sentinelops","infrastructure reliability","automated recovery","observability","incident detection","sre","planned project"],
+    keywords: ["sentinelops","linux","docker","kubernetes","helm","kafka","apache kafka","postgresql","prometheus","grafana","python","bash","powershell","github actions","ongoing","not completed","not production deployed","sre","production troubleshooting"],
+    verified: true,
+    priority: 85,
+  },
+  {
     id: "projects-1",
     source: "typescript:projects",
     category: "projects",

@@ -115,6 +115,8 @@ Architecture: MVP to MVVM migration, modularization, Compose adoption, Material3
 
 Problems solved: Legacy complexity, maintainability, scalability, performance, team velocity, architecture consistency, sensor reliability, and modernization.
 
+Reliability-relevant experience: Investigated production issues, diagnosed API and network integration behavior, improved application performance and reliability, worked with CI/CD and release workflows, automated repeatable engineering tasks, and collaborated across a five-member Agile team. Do not infer infrastructure administration, on-call duties, or Kubernetes production experience from this role.
+
 Technologies: Kotlin, Android SDK, Jetpack Compose, Material3, Android Profiler, Kalman Filter, ML Kit Pose Detection, MVVM, modularization.
 
 Lessons: Enterprise Android engineering is not only about screens. It is about making product needs, architecture, performance, maintainability, and team workflow fit together over time.
@@ -149,11 +151,15 @@ DevOps and build tooling: Gradle plugins, build automation, executable architect
 
 Testing: Architecture validation through build-time Gradle rules. Do not claim specific test frameworks unless added later.
 
+Production engineering: Production troubleshooting, debugging, performance optimization, application lifecycle management, log analysis, incident investigation, API and network integration troubleshooting, reliability improvements, and cross-functional technical collaboration.
+
 Performance: Android Profiler, UI performance optimization, step detection, Kalman Filter usage, practical Android performance debugging.
 
 Developer tools: Gradle plugin development, declarative DSLs, architecture rule automation, reports, SDK design, developer experience.
 
-Engineering practices: Codebase modernization, modular design, architecture reviews, mentoring, automation, open source development, reusable systems.`,
+Engineering practices: Codebase modernization, modular design, architecture reviews, mentoring, automation, open source development, reusable systems.
+
+SentinelOps project stack: Linux, Docker, Kubernetes, Helm, Apache Kafka, PostgreSQL, Prometheus, Grafana, Python, Bash, PowerShell, and GitHub Actions are planned technologies for an ongoing independent project. Do not present them as established professional infrastructure administration experience or completed production work.`,
     topics: ["technical","skills","purpose","single","source","truth","for","skills.","use","relevant","naturally","instead","listing","everything.","android","kotlin","java","sdk","jetpack","compose","material3","custom","launchers","foreground"],
     keywords: ["technical","skills","purpose","single","source","truth","for","skills.","use","relevant","naturally","instead","listing","everything.","android","kotlin","java","sdk","jetpack","compose","material3","custom","launchers","foreground","services","audio","playback","capture","api","profiler","biometric","authentication","fingerprint","face","kit","pose","detection","play","store","release"],
     verified: true,

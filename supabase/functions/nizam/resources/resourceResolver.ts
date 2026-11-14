@@ -121,6 +121,16 @@ const RESOURCES: ResourceDefinition[] = [
   },
   {
     type: "project",
+    id: "sentinelops",
+    title: "SentinelOps",
+    subtitle: "Ongoing infrastructure reliability and automated recovery project",
+    memoryIds: ["projects-15"],
+    relatedKnowledgeIds: ["projects-15"],
+    semanticTopics: ["infrastructure reliability", "observability", "incident detection", "automated recovery", "sre"],
+    keywords: ["sentinelops", "sentinel ops", "infrastructure reliability", "infrastructure reliability project", "automated recovery"],
+  },
+  {
+    type: "project",
     id: "archguard",
     title: "ArchGuard",
     subtitle: "Kotlin Gradle plugin for executable architecture rules",
