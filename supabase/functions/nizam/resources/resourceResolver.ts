@@ -131,6 +131,17 @@ const RESOURCES: ResourceDefinition[] = [
   },
   {
     type: "project",
+    id: "sentinaloops",
+    title: "SentinalOops",
+    subtitle: "DevOps observability, incident monitoring, and operator-assisted recovery project",
+    url: "https://github.com/NonCoderF/SentinalOops",
+    memoryIds: ["projects-16"],
+    relatedKnowledgeIds: ["projects-16"],
+    semanticTopics: ["devops", "observability", "docker", "prometheus", "grafana", "alertmanager", "incident monitoring", "recovery workflows"],
+    keywords: ["sentinaloops", "sentinal oops", "monitoring project", "devops project", "observability platform", "incident monitoring", "docker", "prometheus", "grafana", "alertmanager"],
+  },
+  {
+    type: "project",
     id: "archguard",
     title: "ArchGuard",
     subtitle: "Kotlin Gradle plugin for executable architecture rules",

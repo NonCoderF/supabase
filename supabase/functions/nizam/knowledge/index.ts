@@ -9,6 +9,7 @@ import { PUBLIC_PERSONAL_LIFE_MEMORIES } from "./personal-life.ts";
 
 export const CORE_KNOWLEDGE_IDS = [
   "projects-15", // SentinelOps / ongoing infrastructure reliability project
+  "projects-16", // SentinalOops / DevOps observability and recovery project
   "projects-2", // Adaptive Exercise Recognition
   "projects-3", // ArchGuard
   "projects-4", // SonicBridge / networking

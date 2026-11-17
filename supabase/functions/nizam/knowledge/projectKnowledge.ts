@@ -31,6 +31,40 @@ Common questions:
     priority: 110,
   },
   {
+    id: "projects-16",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "SentinalOops",
+    content: `## SentinalOops
+
+Developer: Nizamuddin Ali Ahmed.
+Repository: https://github.com/NonCoderF/SentinalOops
+Type: Self-developed independent DevOps observability, incident monitoring, and recovery project.
+Status: Demonstration and test-environment project. Do not present it as a commercial production deployment or claim that recovery operations are fully autonomous unless implementation evidence supports that claim.
+
+Overview: SentinalOops demonstrates engineering beyond mobile applications through containerized services, monitoring infrastructure, alerting, operational APIs, and recovery workflows. It monitors service health and operational metrics, helps visualize infrastructure and application behavior, and presents incident information through a dedicated interface.
+
+Architecture and technologies: Docker and containerized services; Prometheus for metrics collection and monitoring; Grafana for dashboards and visualizations; Alertmanager for alert management; backend services and operational APIs; service health monitoring; and test-environment workflows for incident investigation and recovery.
+
+Capabilities: The project integrates Prometheus, Grafana, and Alertmanager; presents monitoring and incident information; provides an email recovery pane and manual recovery commands; and demonstrates service interruption and recovery scenarios through a test environment. Recovery should be described as supported or operator-assisted unless the implementation confirms autonomous recovery.
+
+Professional significance: SentinalOops shows that I build across frontend, backend, containerization, CI/CD, observability, and operational tooling, not only native Android applications. My professional designation is Software Engineer — Systems-Minded, with 6+ years of professional software engineering experience and native Android as my strongest specialization.
+
+Common questions:
+- What is SentinalOops? A self-developed DevOps observability, incident monitoring, and recovery project.
+- Who developed SentinalOops? Nizamuddin Ali Ahmed.
+- What technologies were used? Docker, Prometheus, Grafana, Alertmanager, backend services, operational APIs, and service health monitoring.
+- How does it monitor services? Containerized services expose operational health and metrics that Prometheus collects, while Grafana visualizes them and Alertmanager manages alerts.
+- How does recovery work? The test environment demonstrates interruption and recovery workflows, including an email recovery pane and manual recovery commands; do not describe this as fully autonomous without implementation confirmation.
+- Is Nizamuddin only an Android developer? No. Native Android is his strongest specialization, and SentinalOops demonstrates broader DevOps, backend, containerization, observability, and operational tooling work.
+- Where is the source code? https://github.com/NonCoderF/SentinalOops` ,
+    topics: ["sentinaloops", "devops", "observability", "incident monitoring", "service health", "docker", "prometheus", "grafana", "alertmanager", "recovery workflows", "operational tooling"],
+    keywords: ["sentinaloops", "sentinal oops", "monitoring project", "devops project", "observability platform", "devops observability", "incident monitoring", "incident investigation", "service health", "docker", "containerized services", "prometheus", "metrics collection", "grafana", "dashboards", "alertmanager", "alert management", "backend services", "operational apis", "email recovery pane", "manual recovery commands", "service interruption", "recovery workflows", "ci/cd", "systems-minded", "software engineer"],
+    verified: true,
+    priority: 109,
+  },
+  {
     id: "projects-1",
     source: "typescript:projects",
     category: "projects",

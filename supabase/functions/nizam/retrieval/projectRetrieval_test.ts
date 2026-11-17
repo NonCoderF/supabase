@@ -4,6 +4,9 @@ import { detectKnowledgeIntent, resolveProjects } from "./projectResolver.ts";
 import { resolveConversation } from "../conversationContext.ts";
 
 const cases: Array<[string, string, string]> = [
+  ["Tell me about SentinalOops. What technologies does it use and where is the source code?", "projects-16", "technology"],
+  ["What is my latest DevOps project?", "projects-16", "overview"],
+  ["Does Nizamuddin know Docker, Prometheus, and Grafana?", "projects-16", "technology"],
   ["Tell me about SentinelOps. What problem does it solve, what technologies does it use, and how does it relate to Nizamuddin's engineering experience?", "projects-15", "technology"],
   ["SENTINEL OPS technology stack", "projects-15", "technology"],
   ["What is the Infrastructure Reliability & Automated Recovery Platform?", "projects-15", "overview"],
@@ -61,7 +64,7 @@ const cases: Array<[string, string, string]> = [
 ];
 
 Deno.test("project resolver covers the regression dataset", async () => {
-  assertEquals(cases.length, 54);
+  assertEquals(cases.length, 57);
   for (const [question, expectedId, expectedIntent] of cases) {
     const resolved = resolveProjects(question);
     if (expectedId) assertEquals(resolved[0]?.id, expectedId, question);
@@ -96,6 +99,18 @@ Deno.test("named project resolution is case, spacing, punctuation, and alias tol
     "infrastructure reliability project",
   ]) {
     assertEquals(resolveProjects(question)[0]?.id, "projects-15", question);
+  }
+  for (const question of [
+    "SentinalOops",
+    "Sentinal Oops",
+    "SentinelOops",
+    "monitoring project",
+    "DevOps project",
+    "DevOps knowledge",
+    "Docker experience",
+    "observability platform",
+  ]) {
+    assertEquals(resolveProjects(question)[0]?.id, "projects-16", question);
   }
   assertEquals(resolveProjects("UnknownProject").length, 0);
 });

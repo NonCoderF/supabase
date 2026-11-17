@@ -1,11 +1,12 @@
 import type { KnowledgeChunk } from "../knowledge/fileIndex.ts";
 import { normalizeCanonicalQuery, normalizeQuery, tokenize } from "./queryNormalizer.ts";
 
-export type ProjectId = "projects-3" | "projects-4" | "projects-5" | "projects-6" | "projects-7" | "projects-8" | "projects-9" | "projects-10" | "projects-11" | "projects-14" | "projects-15" | "rn-ocr-camera-flow" | "rn-tapori-architecture";
+export type ProjectId = "projects-3" | "projects-4" | "projects-5" | "projects-6" | "projects-7" | "projects-8" | "projects-9" | "projects-10" | "projects-11" | "projects-14" | "projects-15" | "projects-16" | "rn-ocr-camera-flow" | "rn-tapori-architecture";
 export type ProjectResolution = { id: ProjectId; name: string; matchedAlias: string; score: number };
 
 const PROJECTS: Array<{ id: ProjectId; name: string; aliases: string[] }> = [
   { id: "projects-15", name: "SentinelOps", aliases: ["sentinelops", "sentinel ops", "infrastructure reliability & automated recovery platform", "infrastructure reliability project", "infrastructure reliability"] },
+  { id: "projects-16", name: "SentinalOops", aliases: ["sentinaloops", "sentinal oops", "sentineloops", "monitoring project", "devops project", "devops knowledge", "docker", "docker experience", "prometheus grafana", "observability platform", "devops observability", "incident monitoring"] },
   { id: "projects-11", name: "FormFit", aliases: ["formfit", "form fit"] },
   { id: "projects-10", name: "FindMyRecipe", aliases: ["findmyrecipe", "find my recipe", "cookware"] },
   { id: "projects-5", name: "Tapori AI", aliases: ["tapori", "tapori ai"] },
@@ -23,7 +24,7 @@ const PROJECTS: Array<{ id: ProjectId; name: string; aliases: string[] }> = [
 const INTENTS: Array<[string, string[]]> = [
   ["ai_ml", ["ai", "ml", "machine learning", "model", "vision", "computer vision", "pose", "inference"]],
   ["backend", ["backend", "server", "edge function", "api", "apis", "database", "supabase", "firebase", "services"]],
-  ["technology", ["technology", "technologies", "tech stack", "built with", "framework", "frameworks", "library", "libraries", "language", "languages", "plugin", "plugins", "use", "uses", "written"]],
+  ["technology", ["technology", "technologies", "tech stack", "built with", "framework", "frameworks", "library", "libraries", "language", "languages", "plugin", "plugins", "use", "uses", "written", "know", "knowledge"]],
   ["architecture", ["architecture", "implemented", "implementation", "design", "designed", "decisions", "engineering decisions", "data flow", "components", "transport", "how does", "how is"]],
   ["features", ["feature", "features", "capability", "capabilities", "what does", "functionality", "abstract", "reporting"]],
   ["challenges", ["challenge", "challenges", "problem", "problems", "difficult", "performance", "latency"]],
@@ -52,7 +53,7 @@ const editDistance = (a: string, b: string): number => {
 export const resolveProjects = (text: string): ProjectResolution[] => {
   const normalized = normalizeQuery(text);
   const tokens = tokenize(text).map(compact);
-  return PROJECTS.map((project) => {
+  const matches = PROJECTS.map((project) => {
     let best = 0;
     let matchedAlias = "";
     for (const alias of project.aliases) {
@@ -71,6 +72,8 @@ export const resolveProjects = (text: string): ProjectResolution[] => {
     }
     return { id: project.id, name: project.name, matchedAlias, score: best };
   }).filter((project) => project.score > 0).sort((a, b) => b.score - a.score);
+  const exactMatches = matches.filter((project) => project.score >= 90);
+  return exactMatches.length ? exactMatches : matches;
 };
 
 export const detectKnowledgeIntent = (text: string): string => {
