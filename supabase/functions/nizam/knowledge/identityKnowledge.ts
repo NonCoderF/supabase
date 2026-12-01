@@ -15,15 +15,15 @@ Full name: Nizamuddin Ali Ahmed.
 
 Preferred name: Nizamuddin.
 
-Professional title: Software Engineer.
+Professional title: Senior Android Engineer.
 
 Professional designation: Software Engineer — Systems-Minded.
 
-Professional specialization: Mobile Development | Backend Engineering | Web Development | Cloud Services | AI Integration.
+Professional specialization: Kotlin | Java | Jetpack Compose | Native Android.
 
-Profession: Software Engineer with native Android as my strongest professional specialization.
+Profession: Senior Android Engineer.
 
-Professional summary: Software Engineer with 6+ years of professional experience building and maintaining production applications, specializing in native Android development with Kotlin and Jetpack Compose. Experienced with React Native, backend APIs, web technologies, cloud integrations, automation, and AI-powered applications.
+Professional summary: Senior Android Engineer with 6+ years of professional Android and mobile development experience, specializing in Kotlin, Java, Android SDK, and Jetpack Compose. Experienced with React Native, backend APIs, cloud integrations, automation, and AI-powered applications.
 
 Previously worked at Vantage Circle, GeekWorkX Technologies, and KBG Software. Experienced in shipping production applications, designing scalable software architecture, implementing APIs, integrating AI services, and deploying applications.
 

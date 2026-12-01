@@ -2,6 +2,7 @@ import { assert, assertEquals } from "https://deno.land/std@0.168.0/testing/asse
 import { retrieveLocalKeywordKnowledge } from "./localKeywordRetriever.ts";
 import { detectKnowledgeIntent, resolveProjects } from "./projectResolver.ts";
 import { resolveConversation } from "../conversationContext.ts";
+import { buildSimpleSystemPrompt } from "../prompts/simplePromptBuilder.ts";
 
 const cases: Array<[string, string, string]> = [
   ["Tell me about SentinalOops. What technologies does it use and where is the source code?", "projects-16", "technology"],
@@ -140,4 +141,39 @@ Deno.test("conversation resolution does not clarify a named project and carries 
   assertEquals(followUp.ambiguousReference, false);
   assertEquals(followUp.activeProject?.id, "projects-15");
   assert(followUp.resolvedQuery.toLowerCase().includes("sentinelops"));
+});
+
+Deno.test("new project stories retrieve the requested evidence without losing existing projects", async () => {
+  const cases: Array<[string, string]> = [
+    ["Why did Nizamuddin build SentinelOps?", "Origin story"],
+    ["What happened during the server outage?", "server outage"],
+    ["Why is SentinelOps more than a monitoring dashboard?", "controlled recovery"],
+    ["How did the Exercise Instruction Compiler originate?", "Rupal Das"],
+    ["Who is Rupal Das?", "former colleague"],
+    ["Explain the exercise guidance pipeline.", "Skeletal Movement Analysis"],
+    ["What is currently working in the Android prototype?", "5,632"],
+    ["Tell me about FindMyRecipe.", "What should I cook today?"],
+    ["How are FormFit and FindMyRecipe connected?", "conceptual, not technical"],
+    ["Tell me about SonicBridge.", "local-network system"],
+  ];
+
+  for (const [question, expected] of cases) {
+    const result = await retrieveLocalKeywordKnowledge(question);
+    assert(
+      result.chunks.some((chunk) => chunk.content.includes(expected)),
+      `${question} did not retrieve evidence containing ${expected}`,
+    );
+  }
+});
+
+Deno.test("Exercise Instruction Compiler is routed as a named project and prompt-safe", async () => {
+  assertEquals(resolveProjects("How did the Exercise Instruction Compiler originate?")[0]?.id, "projects-17");
+  assertEquals(resolveProjects("Who is Rupal Das?")[0]?.id, "projects-17");
+  const result = await retrieveLocalKeywordKnowledge("Explain the exercise guidance pipeline.");
+  assertEquals(result.projects[0]?.id, "projects-17");
+  const prompt = buildSimpleSystemPrompt({
+    userPrompt: "Explain the exercise guidance pipeline.",
+    knowledgeChunks: result.chunks,
+  });
+  assert(prompt.systemPrompt.includes("never internal compiler implementation details"));
 });

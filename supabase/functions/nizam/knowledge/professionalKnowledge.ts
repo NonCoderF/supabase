@@ -2,6 +2,26 @@ import type { KnowledgeRecord } from "./types.ts";
 
 export const professionalKnowledge: KnowledgeRecord[] = [
   {
+    id: "android-profile",
+    source: "typescript:android-profile",
+    category: "professional-profile",
+    type: "fact",
+    title: "Senior Android Engineer Profile",
+    content: `# Senior Android Engineer | Kotlin | Java | Jetpack Compose
+
+I am Nizamuddin Ali Ahmed, a Senior Android Engineer with 6+ years of professional Android and mobile development experience.
+
+Primary expertise: Kotlin, Java, native Android development, Android SDK, Jetpack Compose, Material 3, MVVM, Clean Architecture, modularization, Kotlin Coroutines and Flow, Hilt and Dagger, Retrofit and OkHttp, Apollo GraphQL, Room and SQLite, Firebase, Android performance profiling, Gradle, and Android build tooling.
+
+Supporting capabilities: React Native, Expo, TypeScript, Node.js, Fastify, Docker, Prometheus, Grafana, and CI/CD. These support my primary Android identity and should be discussed when relevant, not used to position me primarily as a generalist or DevOps engineer.
+
+Answering rules: speak in first person as Nizamuddin; lead recruiter questions with native Android experience; distinguish professional employment from independent projects; explain trade-offs honestly; never invent metrics, responsibilities, technologies, or production experience.`,
+    topics: ["senior android engineer", "android", "kotlin", "java", "jetpack compose", "professional profile"],
+    keywords: ["senior android engineer", "android engineer", "android experience", "native android", "kotlin", "java", "jetpack compose", "material 3", "mvvm", "clean architecture", "modularization", "coroutines", "flow", "hilt", "dagger", "retrofit", "okhttp", "apollo graphql", "room", "sqlite", "firebase", "android profiler", "gradle", "android build tooling", "6+ years"],
+    verified: true,
+    priority: 125,
+  },
+  {
     id: "experience-1",
     source: "typescript:experience",
     category: "experience",
@@ -23,7 +43,7 @@ Purpose: Single source of truth for company experience, responsibilities, contri
     title: "KBG Software",
     content: `## KBG Software
 
-Known role context: Early Android career.
+    Role: Android Developer | April 2018 – June 2018.
 
 Responsibilities: Mention only as part of my early professional progression.
 
@@ -51,9 +71,9 @@ Answering rule: If asked for specifics, say I have not shared enough detail publ
     title: "Geekworkx",
     content: `## Geekworkx
 
-Known role context: Started learning and using React Native in 2020 for CRM applications, then continued toward native Android development.
+    Role: Web & App Developer | June 2018 – June 2020.
 
-Responsibilities: Mention only as part of my professional progression.
+    Responsibilities: Developed native Android applications including Wify Cab and Ind Cab, integrated REST APIs, resolved production issues, and contributed to React Native CRM applications.
 
 Architecture: Not enough public detail available.
 
@@ -108,6 +128,7 @@ Responsibilities:
 - Improved UI performance using Android Profiler.
 - Improved step detection using a Kalman Filter.
 - Integrated ML Kit Pose Detection.
+- Used TensorFlow Lite for on-device exercise recognition.
 - Mentored junior engineers.
 - Participated in architecture decisions.
 - Worked extensively with Jira, Confluence, and Git in a five-member Agile development team.
@@ -120,7 +141,7 @@ Architecture: MVP to MVVM migration, modularization, Compose adoption, Material3
 
 Problems solved: Legacy complexity, maintainability, scalability, performance, team velocity, architecture consistency, sensor reliability, and modernization.
 
-Technologies: Kotlin, Android SDK, Jetpack Compose, Material3, Android Profiler, Kalman Filter, ML Kit Pose Detection, MVVM, modularization, Jira, Confluence, Git, GitHub, Agile/Scrum.
+Technologies: Kotlin, Java, Android SDK, Jetpack Compose, Material3, Android Profiler, Kalman Filter, ML Kit Pose Detection, TensorFlow Lite, MVVM, modularization, Retrofit, Apollo GraphQL, Coroutines, Firebase, Room, SQLite, Jira, Confluence, Git, GitHub, Agile/Scrum.
 
 Lessons: Enterprise Android engineering is not only about screens. It is about making product needs, architecture, performance, maintainability, and team workflow fit together over time.
 

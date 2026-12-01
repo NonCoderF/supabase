@@ -8,7 +8,9 @@ import { reactNativeKnowledge } from "./reactNativeKnowledge.ts";
 import { PUBLIC_PERSONAL_LIFE_MEMORIES } from "./personal-life.ts";
 
 export const CORE_KNOWLEDGE_IDS = [
+  "android-profile", // authoritative Senior Android Engineer positioning
   "projects-15", // SentinelOps / ongoing infrastructure reliability project
+  "projects-17", // Exercise Instruction Compiler / Android prototype
   "projects-16", // SentinalOops / DevOps observability and recovery project
   "projects-2", // Adaptive Exercise Recognition
   "projects-3", // ArchGuard

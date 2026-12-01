@@ -4,12 +4,12 @@ import { identityProfile } from "./knowledge/identityProfile.ts";
 import { buildSimpleSystemPrompt } from "./prompts/simplePromptBuilder.ts";
 import { getTemporalAnswer } from "./answers/temporalAnswers.ts";
 
-Deno.test("software engineer identity and broad stack are represented in retrieval", async () => {
-  assertEquals(identityProfile.professionalHeadline, "Software Engineer | Mobile Development | Backend Engineering | Web Development | Cloud Services | AI Integration");
+Deno.test("senior Android identity and supporting stack are represented in retrieval", async () => {
+  assertEquals(identityProfile.professionalHeadline, "Senior Android Engineer | Kotlin | Java | Jetpack Compose");
 
   const cases: Array<[string, RegExp]> = [
-    ["Who is Nizamuddin Ali Ahmed?", /Software Engineer/i],
-    ["What is his primary profession?", /Software Engineer/i],
+    ["Who is Nizamuddin Ali Ahmed?", /Senior Android Engineer/i],
+    ["What is his primary profession?", /Senior Android Engineer/i],
     ["What is his complete technical stack?", /Mobile Development|Backend Development/i],
     ["Does he develop websites?", /Web Development|HTML5|responsive website/i],
     ["Does he know Node.js?", /Node\.js/i],
@@ -37,7 +37,7 @@ Deno.test("historical titles remain accurate while identity is broader", () => {
 
 Deno.test("system prompt preserves API-facing generation behavior and broad identity guidance", () => {
   const built = buildSimpleSystemPrompt({ userPrompt: "Is Nizamuddin only an Android developer?" });
-  assert(built.systemPrompt.includes("Software Engineer"));
-  assert(built.systemPrompt.includes("native Android as my strongest specialization"));
+  assert(built.systemPrompt.includes("Senior Android Engineer"));
+  assert(built.systemPrompt.includes("Kotlin | Java | Jetpack Compose"));
   assert(built.systemPrompt.includes("CURRENT USER MESSAGE"));
 });

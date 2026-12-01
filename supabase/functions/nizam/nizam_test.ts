@@ -455,21 +455,20 @@ Deno.test("classifies scope, intent, answer mode, and templates for replica beha
   assertEquals(favoriteProject?.resources[0]?.id, "archguard");
 
   const engineeringIdentity = getTemplateAnswer("what kind of engineer are you");
-  assert(engineeringIdentity?.reply.includes("Software Engineer"), "engineering identity template missing Software Engineer");
+  assert(engineeringIdentity?.reply.includes("Senior Android Engineer"), "engineering identity template missing Senior Android Engineer");
 });
 
-Deno.test("speciality answer covers the broad Software Engineer identity", () => {
+Deno.test("speciality answer leads with the Senior Android Engineer identity", () => {
   for (const query of ["What your speciality", "What is your specialty", "What do you specialize in"]) {
     const answer = getTemplateAnswer(query);
     assert(answer, `${query} did not match the speciality template`);
     if (!answer) {
       continue;
     }
-    assert(answer.reply.includes("React Native"), "speciality answer missing React Native");
-    assert(answer.reply.includes("Native Android"), "speciality answer missing Native Android");
-    assert(answer.reply.includes("backend engineering"), "speciality answer missing backend engineering");
-    assert(answer.reply.includes("web development"), "speciality answer missing web development");
-    assert(answer.reply.includes("AI integration"), "speciality answer missing AI integration");
+    assert(answer.reply.includes("Senior Android Engineer"), "speciality answer missing Senior Android Engineer");
+    assert(answer.reply.includes("Kotlin"), "speciality answer missing Kotlin");
+    assert(answer.reply.includes("Jetpack Compose"), "speciality answer missing Jetpack Compose");
+    assert(answer.reply.includes("React Native"), "speciality answer missing supporting React Native experience");
   }
 });
 

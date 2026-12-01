@@ -138,5 +138,15 @@ const scoreChunk = (
     }
   }
 
+  const androidQuestion = /\b(android|android sdk|native android|kotlin|java|jetpack compose|compose|material 3|material3|mvvm|clean architecture|coroutines|flow|hilt|dagger|retrofit|okhttp|apollo graphql|room|sqlite|firebase|android profiler|gradle)\b/i.test(normalizedQuery);
+  if (androidQuestion) {
+    const haystack = normalizeQuery(`${chunk.id} ${chunk.source} ${chunk.category} ${chunk.title ?? ""} ${chunk.content}`);
+    const isAndroidEvidence = /\b(android|kotlin|compose|android sdk|android developer|android engineer)\b/i.test(haystack);
+    const isProfessionalEvidence = /android-profile|experience-4|resume-experience|resume-skills|resume-career-story/.test(chunk.id) || /professional|experience|skills|career/.test(chunk.category);
+    const isDevOpsEvidence = /sentinelops|sentinaloops|devops|observability|prometheus|grafana|kubernetes/.test(haystack);
+    if (isAndroidEvidence && isProfessionalEvidence) score += 28;
+    if (isDevOpsEvidence && !/sentinelops|sentinaloops/.test(normalizedQuery)) score -= 18;
+  }
+
   return score + ((chunk.priority ?? 0) / 1000);
 };

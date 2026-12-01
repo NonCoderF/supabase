@@ -95,7 +95,7 @@ const handleSimpleGeneration = async (req: Request): Promise<Response> => {
     /\bwhat do you specialize in\b/.test(normalizedPrompt)
   ) {
     return jsonResponse({
-      reply: "I am a Software Engineer specializing in mobile development, backend engineering, web development, cloud services, and AI integration. Native Android with Kotlin and Jetpack Compose is my strongest professional specialization, complemented by React Native, APIs, serverless functions, web technologies, cloud deployment, and AI-powered applications.",
+      reply: "I am a Senior Android Engineer with 6+ years of professional Android and mobile development experience, specializing in Kotlin, Java, Android SDK, and Jetpack Compose. My supporting experience includes React Native, backend APIs, AI integrations, and developer tooling.",
       resources: [
         { type: "skills", id: "android", title: "Android Engineering" },
         { type: "skills", id: "architecture", title: "Architecture" },

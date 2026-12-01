@@ -13,6 +13,8 @@ Type: Ongoing Independent Engineering Project.
 Description: Infrastructure Reliability & Automated Recovery Platform.
 Status: Under development. SentinelOps is not presented as completed, production-deployed, or available as a working demo.
 
+Origin story: A real server outage led DevOps teams to blame one another instead of focusing on resolving the failure. I also witnessed a company discussion panel where half a day was spent debating what happened and who was responsible. That made me ask why teams should spend so much time assigning blame when systems should be designed to detect failures, contain their impact, and recover in a controlled manner. That question led to SentinelOps.
+
 Purpose: A project designed to monitor infrastructure and services, detect operational failures, support incident diagnostics, and automate controlled recovery.
 
 Planned technology stack: Linux, Docker, Kubernetes, Helm, Apache Kafka, PostgreSQL, Prometheus, Grafana, Python, Bash, PowerShell, and GitHub Actions.
@@ -26,9 +28,36 @@ Common questions:
 - Is SentinelOps completed? No. It is under development.
 - What technologies does it use? The planned stack is Linux, Docker, Kubernetes, Helm, Apache Kafka, PostgreSQL, Prometheus, Grafana, Python, Bash, PowerShell, and GitHub Actions.` ,
     topics: ["sentinelops", "infrastructure reliability", "automated recovery", "observability", "incident detection", "sre"],
-    keywords: ["sentinelops", "sentinel ops", "infrastructure reliability", "automated recovery", "linux", "docker", "kubernetes", "helm", "apache kafka", "postgresql", "prometheus", "grafana", "python", "bash", "powershell", "github actions", "ongoing", "under development", "production troubleshooting", "real-time systems"],
+    keywords: ["sentinelops", "sentinel ops", "infrastructure reliability", "automated recovery", "server outage", "outage", "blame", "incident responsibility", "contain impact", "controlled recovery", "linux", "docker", "kubernetes", "helm", "apache kafka", "postgresql", "prometheus", "grafana", "python", "bash", "powershell", "github actions", "ongoing", "under development", "production troubleshooting", "real-time systems"],
     verified: true,
     priority: 110,
+  },
+  {
+    id: "projects-17",
+    source: "typescript:projects",
+    category: "projects",
+    type: "project",
+    title: "Exercise Instruction Compiler",
+    content: `## Exercise Instruction Compiler
+
+Origin story: My former colleague Rupal Das asked whether it was possible to have a coach-ready model that could detect any exercise and guide someone through it. That question initiated my investigation into SLMs, VLMs, TensorFlow Lite, and rule-based algorithms, and led to the Exercise Instruction Compiler.
+
+Pipeline: Exercise Instruction Catalogue -> Exercise Instruction Compiler -> Skeletal Movement Analysis -> Runtime Evaluation -> Real-time Guidance.
+
+Current prototype: An Android application with 5,632 exercise records, 30,622 instructions, 33 skeletal landmarks, joint-angle analysis, instruction-level feedback, repetition counting, and an approximately 29 MB fresh installation.
+
+Status boundary: These are capabilities of the current prototype. Recognition breadth, guidance quality, robustness across users and environments, and production readiness still require validation. Do not present the prototype as a production-ready coach for every exercise.
+
+Engineering approaches explored: SLMs, VLMs, TensorFlow Lite, and rule-based algorithms. Explain the pipeline and user-visible capabilities at a high level; do not reveal internal compiler implementation details.
+
+Common questions:
+- Who is Rupal Das? A former colleague whose question about a coach-ready exercise model initiated this investigation.
+- What currently works? The Android prototype supports the documented catalogue, skeletal landmark and joint-angle analysis, instruction-level feedback, and repetition counting.
+- Is it production-ready? Not yet; the prototype capabilities still require broader validation.` ,
+    topics: ["exercise instruction compiler", "exercise guidance", "exercise catalogue", "skeletal movement analysis", "runtime evaluation", "real-time guidance", "android prototype", "rupal das"],
+    keywords: ["exercise instruction compiler", "exercise instruction catalogue", "exercise catalogue", "coach-ready model", "detect any exercise", "guide someone", "rupal das", "former colleague", "slm", "slms", "vlm", "vlms", "tensorflow lite", "rule-based algorithms", "skeletal movement analysis", "runtime evaluation", "real-time guidance", "5632", "5,632", "30622", "30,622", "33 skeletal landmarks", "joint-angle analysis", "instruction-level feedback", "repetition counting", "29 mb", "android prototype", "validation", "production-ready"],
+    verified: true,
+    priority: 112,
   },
   {
     id: "projects-16",

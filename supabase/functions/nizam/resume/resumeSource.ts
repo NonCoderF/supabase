@@ -4,8 +4,8 @@ export const RESUME_JSON: ParsedResume = {
   identity: {
     name: "Nizamuddin Ali Ahmed",
     preferredName: "Nizam",
-    profession: "Software Engineer",
-    experience: "6+ years of professional software engineering experience, with native Android as the strongest specialization",
+    profession: "Senior Android Engineer",
+    experience: "6+ years of professional Android and mobile development experience",
     dateOfBirth: "11 April 1993",
     dayOfBirth: "Sunday",
     birthplace: "Mukalmua, Assam, India",
@@ -39,7 +39,7 @@ export const RESUME_JSON: ParsedResume = {
         "Improved UI performance using Android Profiler",
         "Improved step detection using a Kalman Filter",
         "Integrated ML Kit Pose Detection",
-        "Used TensorFlow Lite for on-device exercise recognition, including squat detection, with posture, lighting, orientation, and liveness validation",
+        "Used TensorFlow Lite for on-device exercise recognition",
         "Mentored junior engineers",
       ],
     },
@@ -49,7 +49,7 @@ export const RESUME_JSON: ParsedResume = {
       startDate: "2018-06",
       endDate: "2020-06",
       summary:
-        "Worked with React Native on CRM applications in 2020, then continued professional growth toward native Android development. Public details about the CRM applications are limited.",
+        "Developed native Android applications including Wify Cab and Ind Cab, integrated REST APIs, resolved production issues, and contributed to React Native CRM applications.",
     },
     {
       company: "KBG Software",
@@ -57,7 +57,7 @@ export const RESUME_JSON: ParsedResume = {
       startDate: "2018-04",
       endDate: "2018-06",
       summary:
-        "Early professional Android career role. Public details are limited.",
+        "Maintained Android applications, implemented features, fixed defects, and integrated REST APIs.",
     },
   ],
   projects: [

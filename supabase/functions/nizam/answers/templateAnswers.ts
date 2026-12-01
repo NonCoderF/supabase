@@ -21,7 +21,7 @@ export const getSpecialityAnswer = (query: string): TemplateAnswer | null => {
 
   return {
     reply:
-      "I am a Software Engineer specializing in mobile development, backend engineering, web development, cloud services, and AI integration. Native Android with Kotlin and Jetpack Compose is my strongest professional specialization, complemented by React Native, APIs, serverless functions, web technologies, cloud deployment, and AI-powered applications.",
+      "I am a Senior Android Engineer with 6+ years of professional Android and mobile development experience, specializing in Kotlin, Java, Android SDK, and Jetpack Compose. My background also includes React Native, backend APIs, AI integrations, and developer tooling.",
     resources: [
       { type: "skills", id: "android", title: "Android Engineering" },
       { type: "skills", id: "architecture", title: "Architecture" },
