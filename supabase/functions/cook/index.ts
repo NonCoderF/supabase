@@ -5,6 +5,8 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const DEFAULT_USER_ID = "113699123847598345560";
 const MAX_IMAGES = 10;
 const MAX_BASE64_LENGTH = 12 * 1024 * 1024;
+const MAX_RECIPE_RESULTS = 4;
+const RESPONSE_CACHE_TTL_MS = 10 * 60 * 1000;
 const SUPPORTED_CUISINES = new Set([
   "any",
   "indian",
@@ -49,6 +51,18 @@ const IMAGE_SEARCH_TIMEOUT_MS = 3500;
 const IMAGES_PER_RECIPE = 3;
 const VISION_REQUEST_TIMEOUT_MS = 30_000;
 const RECIPE_REQUEST_TIMEOUT_MS = 45_000;
+// Image enrichment is optional and must never delay the recipe response.
+// Keep it disabled by default; enable it only for a separate async worker.
+const ENRICH_RECIPE_IMAGES = Deno.env.get("COOK_ENRICH_RECIPE_IMAGES") ===
+  "true";
+
+type CachedCookResponse = {
+  expiresAt: number;
+  value: CookAnalysisResponse;
+};
+
+// Edge instances are short-lived, so this is only a fast-path cache.
+const responseCache = new Map<string, CachedCookResponse>();
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -232,6 +246,44 @@ function buildDataUrl(image: InputImage): string {
 
 function emptyRecipeCollection(): Recipe[] {
   return [];
+}
+
+async function buildResponseCacheKey(request: CookRequest): Promise<string> {
+  const input = JSON.stringify({
+    cuisine: request.cuisine ?? "any",
+    images: request.images.map((image) => ({
+      mimeType: getMimeType(image),
+      base64: image.base64,
+    })),
+  });
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(input),
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function getCachedResponse(key: string): CookAnalysisResponse | null {
+  const cached = responseCache.get(key);
+  if (!cached) return null;
+  if (cached.expiresAt <= Date.now()) {
+    responseCache.delete(key);
+    return null;
+  }
+  return cached.value;
+}
+
+function cacheResponse(key: string, value: CookAnalysisResponse): void {
+  responseCache.set(key, {
+    expiresAt: Date.now() + RESPONSE_CACHE_TTL_MS,
+    value,
+  });
+  if (responseCache.size > 100) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey) responseCache.delete(oldestKey);
+  }
 }
 
 function isIngredient(value: unknown): value is Ingredient {
@@ -525,7 +577,7 @@ function validateRecipeArray(
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  });
+  }).slice(0, MAX_RECIPE_RESULTS);
 }
 
 async function generateRecipes(
@@ -543,12 +595,12 @@ Assume only salt, water, and ordinary cooking oil are available as pantry basics
 
 ${
       selectedCuisine
-        ? `Return as many distinct, realistic and relevant ${
+        ? `Return up to ${MAX_RECIPE_RESULTS} distinct, realistic and relevant ${
           CUISINE_LABELS[selectedCuisine]
         } recipes as the ingredients reasonably support. Only return ${
           CUISINE_LABELS[selectedCuisine]
         } cuisine dishes.`
-        : "Return as many distinct, realistic and relevant recipes as the ingredients reasonably support across cuisines worldwide. In this open mode, the cuisine field may be any genuine cuisine, including cuisines outside the user's filter list."
+        : `Return up to ${MAX_RECIPE_RESULTS} distinct, realistic and relevant recipes as the ingredients reasonably support across cuisines worldwide. In this open mode, the cuisine field may be any genuine cuisine, including cuisines outside the user's filter list.`
     } Do not invent dishes just to increase the result count. Stop when further suggestions would be duplicates, trivial variations, unrealistic, culturally inappropriate, or require many missing ingredients. Avoid fundamentally duplicate recipes and prefer one strong representative preparation. In any mode, do not return the same fundamental dish under translated names. Assamese recipes should be genuinely Assamese-style where reasonably supported, such as bhaji, pitika, tenga, khar, simple jul/jool, or appropriate xaak preparations. Chinese may include practical Indian-Chinese home cooking when appropriate, but label it honestly.
 
 Use only photographed ingredients in usedIngredients. Put genuinely required undetected ingredients in missingIngredients, keeping that list minimal. Put helpful but nonessential additions in optionalIngredients. Order recipes by practical usefulness and by fewer missing ingredients. Each recipe must have 4 to 8 concise cooking steps and realistic time, difficulty, and servings. Set imageUrl and imageSourceUrl to null and images to []; the server adds image-search results after recipe generation.
@@ -576,7 +628,7 @@ Normalize ingredient names and return JSON only.`;
         }],
       }],
       temperature: 0,
-      max_output_tokens: 10000,
+      max_output_tokens: 5000,
       text: {
         format: {
           type: "json_schema",
@@ -964,6 +1016,12 @@ async function handleRequest(req: Request): Promise<Response> {
     console.log("requested cuisine:", request.cuisine ?? "any");
     console.log("submitted images:", request.images.length);
     await resolveAuth(request.idToken);
+    const responseCacheKey = await buildResponseCacheKey(request);
+    const cachedResponse = getCachedResponse(responseCacheKey);
+    if (cachedResponse) {
+      console.log("COOK_CACHE_HIT");
+      return jsonResponse(cachedResponse);
+    }
 
     const visionStartedAt = performance.now();
     const analysis = await analyzeIngredientImages(request.images);
@@ -983,6 +1041,7 @@ async function handleRequest(req: Request): Promise<Response> {
         "COOK_TOTAL:",
         Math.round(performance.now() - startedAt),
       );
+      cacheResponse(responseCacheKey, analysis);
       return jsonResponse(analysis);
     }
 
@@ -1012,7 +1071,10 @@ async function handleRequest(req: Request): Promise<Response> {
       console.log("returned recipes:", 0);
     }
 
-    if (!analysis.recipeGenerationError && analysis.recipes.length > 0) {
+    if (
+      ENRICH_RECIPE_IMAGES && !analysis.recipeGenerationError &&
+      analysis.recipes.length > 0
+    ) {
       try {
         analysis.recipes = await enrichRecipesWithImages(analysis.recipes);
       } catch (imageError) {
@@ -1031,12 +1093,15 @@ async function handleRequest(req: Request): Promise<Response> {
         "recipes with images:",
         analysis.recipes.filter((recipe) => recipe.imageUrl !== null).length,
       );
+    } else if (!analysis.recipeGenerationError && analysis.recipes.length > 0) {
+      console.log("IMAGE_SEARCH_SKIPPED", "recipe response is not blocked");
     }
 
     console.log(
       "COOK_TOTAL:",
       Math.round(performance.now() - startedAt),
     );
+    cacheResponse(responseCacheKey, analysis);
     return jsonResponse(analysis);
   } catch (error) {
     console.error(

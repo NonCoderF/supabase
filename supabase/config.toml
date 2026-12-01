@@ -1,5 +1,8 @@
 [functions.nizam]
 verify_jwt = false
 
+[functions.cook]
+verify_jwt = false
+
 [functions.food-nutrition]
 verify_jwt = false
