@@ -20,7 +20,7 @@ export const identityProfile: IdentityProfile = {
   birthDay: 11,
   birthMonth: 4,
   birthYear: 1993,
-  professionalHeadline: "Senior Android Engineer | Kotlin | Java | Jetpack Compose",
+  professionalHeadline: "Senior Mobile Engineer | Android | React Native | CI/CD | Computer Vision",
   yearsOfExperience: "6+ years",
   birthplace: "Mukalmua, Assam, India",
   hometown: "Mukalmua, Assam, India",

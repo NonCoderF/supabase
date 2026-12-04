@@ -6,8 +6,19 @@ import type { KnowledgeRecord } from "./types.ts";
 import { writingKnowledge } from "./writingKnowledge.ts";
 import { reactNativeKnowledge } from "./reactNativeKnowledge.ts";
 import { PUBLIC_PERSONAL_LIFE_MEMORIES } from "./personal-life.ts";
+import { latestCvKnowledge } from "./cvKnowledge.ts";
 
 export const CORE_KNOWLEDGE_IDS = [
+  "cv-profile",
+  "cv-vantage-circle",
+  "cv-project-ocr",
+  "cv-project-findmyrecipe",
+  "cv-project-formfit",
+  "cv-project-digital-me",
+  "cv-project-tapori",
+  "cv-project-archguard",
+  "cv-project-sonicbridge",
+  "cv-project-biometric",
   "android-profile", // authoritative Senior Android Engineer positioning
   "projects-15", // SentinelOps / ongoing infrastructure reliability project
   "projects-17", // Exercise Instruction Compiler / Android prototype
@@ -26,6 +37,7 @@ export const CORE_KNOWLEDGE_IDS = [
 ] as const;
 
 export const NIZAM_KNOWLEDGE: KnowledgeRecord[] = [
+  ...latestCvKnowledge,
   ...identityKnowledge,
   ...professionalKnowledge,
   ...projectKnowledge,

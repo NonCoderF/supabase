@@ -118,6 +118,14 @@ const scoreChunk = (
 ): number => {
   let score = 0;
 
+  // CV alignment is authoritative for professional questions, but should not
+  // displace the existing approved public-life memories on biography queries.
+  if (chunk.source === "latest-cv-2026" && /childhood|student|family|become|first android app|life timeline|life story/i.test(normalizedQuery)) {
+    score -= 60;
+  }
+  if (chunk.id === "life-programming-origin-public" && /become.*android|start.*android|learn.*android/i.test(normalizedQuery)) score += 80;
+  if (chunk.id === "life-first-android-app-public" && /first android app/i.test(normalizedQuery)) score += 80;
+
   if (chunk.title && hasPhrase(normalizedQuery, chunk.title)) {
     score += 12;
   }

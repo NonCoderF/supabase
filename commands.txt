@@ -1,4 +1,4 @@
- supabase functions deploy nizam --project-ref jmyqvrvrguhfujgombqe --no-verify-jwt
+ supabase functions deploy exercise-video --project-ref jmyqvrvrguhfujgombqe --no-verify-jwt
  supabase secrets set GOOGLE_SEARCH_API_KEY=... GOOGLE_SEARCH_ENGINE_ID=... --project-ref jmyqvrvrguhfujgombqe
 
  https://people.googleapis.com/v1/people/113163887831656724497?personFields=names,emailAddresses,photos,metadata&key=AIzaSyB5OG3Vo879Tk1CDVcdcR92OOPBjfJPH9s

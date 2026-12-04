@@ -7,6 +7,7 @@ const MAX_IMAGES = 10;
 const MAX_BASE64_LENGTH = 12 * 1024 * 1024;
 const MAX_RECIPE_RESULTS = 4;
 const RESPONSE_CACHE_TTL_MS = 10 * 60 * 1000;
+const RECIPE_CACHE_TTL_MS = 30 * 60 * 1000;
 const SUPPORTED_CUISINES = new Set([
   "any",
   "indian",
@@ -63,6 +64,11 @@ type CachedCookResponse = {
 
 // Edge instances are short-lived, so this is only a fast-path cache.
 const responseCache = new Map<string, CachedCookResponse>();
+const recipeCache = new Map<string, {
+  expiresAt: number;
+  value: Recipe[];
+}>();
+const recipeInFlight = new Map<string, Promise<Recipe[]>>();
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -580,7 +586,54 @@ function validateRecipeArray(
   }).slice(0, MAX_RECIPE_RESULTS);
 }
 
+function buildRecipeCacheKey(
+  ingredients: string[],
+  selectedCuisine?: Cuisine,
+): string {
+  return JSON.stringify({
+    cuisine: selectedCuisine ?? "any",
+    ingredients: [...ingredients].map((item) => item.trim().toLowerCase())
+      .sort(),
+  });
+}
+
 async function generateRecipes(
+  ingredients: string[],
+  selectedCuisine?: Cuisine,
+): Promise<Recipe[]> {
+  const key = buildRecipeCacheKey(ingredients, selectedCuisine);
+  const cached = recipeCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    console.log("RECIPE_CACHE_HIT");
+    return cached.value;
+  }
+  if (cached) recipeCache.delete(key);
+
+  const existing = recipeInFlight.get(key);
+  if (existing) {
+    console.log("RECIPE_INFLIGHT_HIT");
+    return await existing;
+  }
+
+  const generation = generateRecipesUncached(ingredients, selectedCuisine);
+  recipeInFlight.set(key, generation);
+  try {
+    const value = await generation;
+    recipeCache.set(key, {
+      expiresAt: Date.now() + RECIPE_CACHE_TTL_MS,
+      value,
+    });
+    if (recipeCache.size > 100) {
+      const oldestKey = recipeCache.keys().next().value;
+      if (oldestKey) recipeCache.delete(oldestKey);
+    }
+    return value;
+  } finally {
+    recipeInFlight.delete(key);
+  }
+}
+
+async function generateRecipesUncached(
   ingredients: string[],
   selectedCuisine?: Cuisine,
 ): Promise<Recipe[]> {
@@ -628,7 +681,7 @@ Normalize ingredient names and return JSON only.`;
         }],
       }],
       temperature: 0,
-      max_output_tokens: 5000,
+      max_output_tokens: 3500,
       text: {
         format: {
           type: "json_schema",

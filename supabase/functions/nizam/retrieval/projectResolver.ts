@@ -1,10 +1,11 @@
 import type { KnowledgeChunk } from "../knowledge/fileIndex.ts";
 import { normalizeCanonicalQuery, normalizeQuery, tokenize } from "./queryNormalizer.ts";
 
-export type ProjectId = "projects-3" | "projects-4" | "projects-5" | "projects-6" | "projects-7" | "projects-8" | "projects-9" | "projects-10" | "projects-11" | "projects-14" | "projects-15" | "projects-16" | "projects-17" | "rn-ocr-camera-flow" | "rn-tapori-architecture";
+export type ProjectId = "projects-3" | "projects-4" | "projects-5" | "projects-6" | "projects-7" | "projects-8" | "projects-9" | "projects-10" | "projects-11" | "projects-14" | "projects-15" | "projects-16" | "projects-17" | "rn-ocr-camera-flow" | "rn-tapori-architecture" | "cv-project-ocr" | "cv-project-findmyrecipe" | "cv-project-formfit" | "cv-project-digital-me" | "cv-project-tapori" | "cv-project-archguard" | "cv-project-sonicbridge" | "cv-project-biometric" | "cv-vantage-circle" | "experience-4";
 export type ProjectResolution = { id: ProjectId; name: string; matchedAlias: string; score: number };
 
 const PROJECTS: Array<{ id: ProjectId; name: string; aliases: string[] }> = [
+  { id: "experience-4", name: "Vantage Circle", aliases: ["vantage circle", "vantage fit", "vantage circle employment"] },
   { id: "projects-15", name: "SentinelOps", aliases: ["sentinelops", "sentinel ops", "infrastructure reliability & automated recovery platform", "infrastructure reliability project", "infrastructure reliability"] },
   { id: "projects-17", name: "Exercise Instruction Compiler", aliases: ["exercise instruction compiler", "exercise instruction catalogue", "exercise guidance pipeline", "android prototype", "coach-ready model", "exercise coach model", "rupal das"] },
   { id: "projects-16", name: "SentinalOops", aliases: ["sentinaloops", "sentinal oops", "sentineloops", "monitoring project", "devops project", "devops knowledge", "docker", "docker experience", "prometheus grafana", "observability platform", "devops observability", "incident monitoring"] },
@@ -14,11 +15,14 @@ const PROJECTS: Array<{ id: ProjectId; name: string; aliases: string[] }> = [
   { id: "projects-3", name: "ArchGuard", aliases: ["archguard", "arch guard"] },
   { id: "projects-4", name: "SonicBridge", aliases: ["sonicbridge", "sonic bridge", "wifi sound transmitter"] },
   { id: "projects-6", name: "Biometric SDK", aliases: ["biometric sdk", "biometric", "biometric authentication library"] },
+  { id: "projects-14", name: "Digital Me", aliases: ["digital me", "digital nizam", "portfolio assistant"] },
+  { id: "rn-ocr-camera-flow", name: "OCR", aliases: ["ocr", "ocr app", "ocr application", "react native ocr", "ocr repository", "document scanner"] },
+  { id: "projects-15", name: "SentinelOps", aliases: ["sentinelops", "sentinel ops", "infrastructure reliability & automated recovery platform", "infrastructure reliability project", "infrastructure reliability"] },
+  { id: "projects-17", name: "Exercise Instruction Compiler", aliases: ["exercise instruction compiler", "exercise instruction catalogue", "exercise guidance pipeline", "android prototype", "coach-ready model", "exercise coach model", "rupal das"] },
+  { id: "projects-16", name: "SentinalOops", aliases: ["sentinaloops", "sentinal oops", "sentineloops", "monitoring project", "devops project", "devops knowledge", "docker", "docker experience", "prometheus grafana", "observability platform", "devops observability", "incident monitoring"] },
   { id: "projects-7", name: "Orhan", aliases: ["orhan"] },
   { id: "projects-8", name: "Sally Launcher", aliases: ["sally", "sally launcher"] },
   { id: "projects-9", name: "Shockwave", aliases: ["shockwave"] },
-  { id: "projects-14", name: "Digital Me", aliases: ["digital me", "digital nizam", "portfolio assistant"] },
-  { id: "rn-ocr-camera-flow", name: "OCR", aliases: ["ocr", "ocr app", "ocr repository", "document scanner"] },
   { id: "rn-tapori-architecture", name: "Tapori AI React Native", aliases: ["tapori react native", "tapori rn", "tapori ai react native"] },
 ];
 
@@ -86,4 +90,8 @@ export const detectKnowledgeIntent = (text: string): string => {
   return matches[0]?.intent ?? "overview";
 };
 
-export const projectRecordIds: Set<string> = new Set(PROJECTS.map((project) => project.id));
+export const projectRecordIds: Set<string> = new Set([
+  ...PROJECTS.map((project) => project.id),
+  "cv-project-ocr", "cv-project-findmyrecipe", "cv-project-formfit", "cv-project-digital-me",
+  "cv-project-tapori", "cv-project-archguard", "cv-project-sonicbridge", "cv-project-biometric", "cv-vantage-circle",
+]);
