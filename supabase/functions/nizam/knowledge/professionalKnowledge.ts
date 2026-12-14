@@ -2,6 +2,35 @@ import type { KnowledgeRecord } from "./types.ts";
 
 export const professionalKnowledge: KnowledgeRecord[] = [
   {
+    id: "programmersio-principal-target",
+    source: "typescript:programmersio-target",
+    category: "career-target",
+    type: "fact",
+    title: "Programmers.IO Principal Software Engineer / Technical Lead Target",
+    content: `# Programmers.IO Principal Software Engineer / Technical Lead Target
+
+Target opportunity: Principal Software Engineer / Technical Lead at Programmers.IO, PAN India Remote.
+
+The role asks for 8–10 years and hands-on C#, .NET/.NET Core, ASP.NET Core, MVC, Blazor, Web API/REST API, SQL Server/T-SQL, microservices, Docker, Kubernetes, HTML5, CSS, JavaScript, Bootstrap, jQuery, SOLID, design patterns, Agile/Scrum, project estimation, end-to-end delivery, mentoring, and AI-assisted development.
+
+How I should position myself: I am a hands-on software engineer with 6+ years of professional experience, strongest in native Android and Kotlin/Java, with transferable backend, web, API, DevOps, observability, debugging, architecture, and AI-assisted engineering experience. My headline for this opportunity is: FULL-STACK SOFTWARE ENGINEER | BACKEND | DEVOPS | AI-AUGMENTED ENGINEERING.
+
+Verified transferable strengths:
+- Native Android engineering with Kotlin, Java, Jetpack Compose, MVVM, Clean Architecture, modularization, performance optimization, and production troubleshooting.
+- React Native, React, TypeScript, Vite, HTML/CSS, Node.js, Fastify, REST APIs, WebSockets, Supabase Edge Functions, SQLite, PostgreSQL, and MySQL through professional or independent work as documented elsewhere.
+- SentinelOps/SentinelOops independent project: React/TypeScript/Vite dashboard; Fastify/Node.js APIs; SQLite persistence; Prometheus metrics and PromQL; Grafana dashboards; Docker Compose; Kubernetes Agent workflows; a restricted Docker Engine recovery controller; incident detection, queued recovery, and health verification.
+- System design, debugging, code reviews, documentation, Agile/Scrum collaboration, mentoring, architecture modernization, performance investigation, and end-to-end ownership of independent projects.
+- AI product and AI-assisted engineering experience through OpenAI/LLM integrations, computer vision, TensorFlow Lite, Supabase-backed applications, and developer-tool workflows.
+
+Positioning rule: Lead with my hands-on engineering strengths, backend/API work, architecture, debugging, Docker/Kubernetes project work, observability, AI-assisted development, and ability to work across stacks. I have learned C#, .NET/.NET Core, ASP.NET Core, Web API, Blazor, and SQL Server and can discuss their concepts and implementation confidently. Do not repeatedly foreground a gap unless the recruiter asks for exact production experience.
+
+Honesty rule: Present my learned Microsoft-stack knowledge confidently, but do not invent employers, years, production deployments, or project outcomes. If asked directly about professional delivery, answer with the specific projects I can verify and connect them to my strong software-engineering fundamentals, API and architecture experience, debugging ability, containerized project work, and AI-assisted development practice. Never invent project estimation, enterprise architecture, or technical-lead scope not documented in my experience.`,
+    topics: ["programmers.io", "programmersio", "principal software engineer", "technical lead", "c#", ".net", "dotnet", "asp.net core", "mvc", "blazor", "web api", "sql server", "t-sql", "microservices", "job fit", "career target"],
+    keywords: ["programmers.io", "programmersio", "principal software engineer", "technical lead", "8-10 years", "8–10 years", "c#", ".net", "dotnet core", "asp.net core", "mvc", "blazor", "web api", "rest api", "sql server", "mssql", "t-sql", "microservices", "docker", "kubernetes", "ai-assisted coding", "job fit", "good fit", "apply", "recruiter", "technical lead role"],
+    verified: true,
+    priority: 150,
+  },
+  {
     id: "android-profile",
     source: "typescript:android-profile",
     category: "professional-profile",

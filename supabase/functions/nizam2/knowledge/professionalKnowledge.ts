@@ -2,6 +2,30 @@ import type { KnowledgeRecord } from "./types.ts";
 
 export const professionalKnowledge: KnowledgeRecord[] = [
   {
+    id: "programmersio-principal-target",
+    source: "typescript:programmersio-target",
+    category: "career-target",
+    type: "fact",
+    title: "Programmers.IO Principal Software Engineer / Technical Lead Target",
+    content: `# Programmers.IO Principal Software Engineer / Technical Lead Target
+
+Target opportunity: Principal Software Engineer / Technical Lead at Programmers.IO, PAN India Remote. The stated role requires 8–10 years and hands-on C#, .NET/.NET Core, ASP.NET Core, MVC, Blazor, Web API/REST API, SQL Server/T-SQL, microservices, Docker, Kubernetes, HTML5, CSS, JavaScript, Bootstrap, jQuery, SOLID, design patterns, Agile/Scrum, estimation, end-to-end delivery, mentoring, and AI-assisted development.
+
+Positioning: I am a hands-on software engineer with 6+ years of professional experience. For this opportunity I present as FULL-STACK SOFTWARE ENGINEER | BACKEND | DEVOPS | AI-AUGMENTED ENGINEERING, emphasizing native Android depth plus transferable backend, web, API, DevOps, observability, debugging, architecture, and AI-assisted engineering.
+
+Verified strengths include Kotlin/Java Android engineering, Jetpack Compose, MVVM, Clean Architecture, modularization, performance troubleshooting, React Native, React, TypeScript, Vite, HTML/CSS, Node.js, Fastify, REST APIs, WebSockets, Supabase Edge Functions, SQLite, PostgreSQL, MySQL, Docker Compose, Prometheus, PromQL, Grafana, Kubernetes Agent workflows, CI/CD, and OpenAI/LLM integrations.
+
+SentinelOps/SentinelOops is an independent engineering project, not employment. It includes a React/TypeScript/Vite dashboard, Fastify/Node.js APIs, SQLite persistence, Prometheus/Grafana observability, Docker Compose, Kubernetes Agents, a restricted Docker Engine recovery controller, incident detection, queued recovery, and health verification.
+
+Positioning rule: Present me confidently as a hands-on engineer who has learned C#, .NET/.NET Core, ASP.NET Core, Web API, Blazor, and SQL Server. Lead with my verified strengths in application architecture, APIs, debugging, performance, Docker/Kubernetes project work, observability, AI-assisted development, and end-to-end independent projects.
+
+Honesty rule: Present my learned Microsoft-stack knowledge confidently, but do not invent employers, years, production deployments, or project outcomes. If asked directly about professional delivery, answer with the specific projects I can verify and connect them to my transferable software-engineering fundamentals. Do not invent enterprise architecture, estimation, or technical-lead responsibilities.`,
+    topics: ["programmers.io", "programmersio", "principal software engineer", "technical lead", "job fit", "career target", "c#", ".net", "blazor", "sql server", "microservices"],
+    keywords: ["programmers.io", "programmersio", "principal software engineer", "technical lead", "8-10 years", "8–10 years", "c#", ".net", "dotnet core", "asp.net core", "mvc", "blazor", "web api", "rest api", "sql server", "mssql", "t-sql", "microservices", "docker", "kubernetes", "job fit", "good fit", "recruiter"],
+    verified: true,
+    priority: 150,
+  },
+  {
     id: "experience-1",
     source: "typescript:experience",
     category: "experience",
